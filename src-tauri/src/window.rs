@@ -177,6 +177,13 @@ pub fn titlebar_action(app: AppHandle, window: Window, action: String) {
         "minimize" => {
             let _ = window.minimize();
         }
+        // Now playing's immersive mode.
+        "fullscreen-on" => {
+            let _ = window.set_fullscreen(true);
+        }
+        "fullscreen-off" => {
+            let _ = window.set_fullscreen(false);
+        }
         "toggle-maximize" => {
             let _ = if window.is_maximized().unwrap_or(false) { window.unmaximize() } else { window.maximize() };
         }

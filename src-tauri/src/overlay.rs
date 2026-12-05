@@ -27,7 +27,7 @@ static ENABLED: AtomicBool = AtomicBool::new(false);
 /// External control on (POST /control, and /now-playing lists the actions).
 static CONTROL: AtomicBool = AtomicBool::new(false);
 static APP: OnceLock<AppHandle> = OnceLock::new();
-/// The player's toggles (repeat, volume, muted), sent by the page while control is on.
+/// The player's toggles (shuffle, repeat, volume, muted), sent by the page while control is on.
 static STATE: Mutex<Option<serde_json::Value>> = Mutex::new(None);
 /// Same list as `T.CONTROL_ACTIONS` in core.js.
 pub const ACTIONS: [&str; 7] = ["toggle", "next", "previous", "seek", "shuffle", "repeat", "volume"];

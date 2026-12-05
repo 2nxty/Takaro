@@ -1120,6 +1120,10 @@
             T.invoke('set_overlay', T.overlayArgs()).catch(report);
           })),
         controlDetails),
+      h('section', { class: 'tk-card' },
+        h('div', { class: 'tk-row' },
+          h('div', null, h('div', { class: 'tk-name' }, T.t('ui.toast.title')), h('div', { class: 'tk-desc' }, T.t('ui.toast.desc'))),
+          switchEl(T.songToast(), T.t('ui.toast.title'), (on) => T.save('__takaro', { songToast: on })))),
       lastfmCard,
       h('section', { class: 'tk-card' },
         h('div', { class: 'tk-row' },
@@ -1209,7 +1213,7 @@
   const init = async () => {
     T.css(CSS);
     if (T.overlayEnabled() || T.controlEnabled()) T.invoke('set_overlay', T.overlayArgs()).catch(report);
-    // The player's toggles (repeat, volume) for the control API's /now-playing, when they change.
+    // The player's toggles (shuffle, repeat, volume) for the control API's /now-playing, when they change.
     let sentState = '';
     setInterval(() => {
       if (!T.controlEnabled() || !T.api) return;
@@ -1221,6 +1225,22 @@
     }, 1000);
     const tray = ['play', 'pause', 'previous', 'next', 'show', 'settings', 'quit'];
     T.invoke('set_tray_labels', { labels: Object.fromEntries(tray.map((k) => [k, T.t(`tray.${k}`)])) }).catch(report);
+    // Song notification: a new song while Takaro is minimized or in the tray (the app decides
+    // whether the window is away, and shows the card in the corner of the screen).
+    let toastedId = null;
+    document.addEventListener('takaro:dataloaded', () => setTimeout(() => {
+      if (!T.songToast() || !T.api) return;
+      if (T.$('#movie_player')?.classList.contains('ad-showing')) return;
+      const id = T.api.getVideoData?.()?.video_id;
+      const md = navigator.mediaSession?.metadata;
+      if (!id || !md?.title) return;
+      const first = toastedId === null;
+      if (id === toastedId) return;
+      toastedId = id;
+      if (first) return; // not the song the app opened with
+      const arts = [...(md.artwork || [])].sort((a, b) => (parseInt(b.sizes) || 0) - (parseInt(a.sizes) || 0));
+      T.invoke('song_toast', { title: md.title, artist: md.artist || '', art: arts[0]?.src || null }).catch(() => {});
+    }, 1500));
     // Windows taskbar: the buttons under the window's preview (previous / play-pause / next).
     if (T.isWindows) {
       T.invoke('set_taskbar_labels', { previous: T.t('titlebar.previous'), playPause: T.t('titlebar.playPause'), next: T.t('titlebar.next') })
@@ -1311,6 +1331,46 @@
         fit();
       });
       fit();
+    }
+
+    // ── Covers ahead of time ──
+    // A few seconds into each song, the covers of the next songs in the queue (both the video and the
+    // song version) are downloaded and decoded, so the cover shows at once when the song changes
+    // instead of popping in. They land in WebView2's disk cache (kept between sessions); the last few
+    // stay decoded in memory too.
+    {
+      const warm = new Map(); // url → Image (kept so the decoded picture stays in memory)
+      const KEEP = 16;
+      const coverUrls = (d) => {
+        const thumbs = d?.thumbnail?.thumbnails || [];
+        const big = thumbs.reduce((a, b) => ((b.width || 0) > (a?.width || 0) ? b : a), null)?.url;
+        const urls = [];
+        if (big) urls.push(big.replace(/=w\d+-h\d+/, '=w544-h544'));
+        // Videos: the player shows the plain 720p frame.
+        if (d?.videoId && /i\.ytimg\.com/.test(big || '')) urls.push(`https://i.ytimg.com/vi/${d.videoId}/hq720.jpg`);
+        return urls;
+      };
+      const preload = (url) => {
+        if (!url || warm.has(url)) return;
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = url;
+        img.decode?.().catch(() => {});
+        warm.set(url, img);
+        while (warm.size > KEEP) warm.delete(warm.keys().next().value);
+      };
+      const ahead = () => {
+        const items = [...document.querySelectorAll('ytmusic-player-page #queue ytmusic-playlist-panel-video-wrapper-renderer, ytmusic-player-page #queue > #contents > ytmusic-player-queue-item')];
+        const i = items.findIndex((w) => w.querySelector?.('ytmusic-player-queue-item[selected]') || w.hasAttribute?.('selected'));
+        if (i < 0) return;
+        for (const w of items.slice(i + 1, i + 3)) {
+          const qs = w.matches('ytmusic-player-queue-item') ? [w] : [...w.querySelectorAll('ytmusic-player-queue-item')];
+          for (const q of qs) coverUrls(q.data).forEach(preload);
+        }
+      };
+      T.coverCache = { ahead, size: () => warm.size, urls: () => [...warm.keys()] };
+      document.addEventListener('takaro:dataloaded', () => setTimeout(ahead, 3000));
+      setTimeout(ahead, 6000);
     }
 
     // ── Mini player ──

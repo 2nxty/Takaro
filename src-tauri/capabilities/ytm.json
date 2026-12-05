@@ -19,6 +19,7 @@
     "allow-set-mini",
     "allow-player-state",
     "allow-set-taskbar-labels",
+    "allow-song-toast",
     "allow-mini-state",
     "allow-lastfm-status",
     "allow-lastfm-connect",

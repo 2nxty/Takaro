@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- Takaro's song notification (toast.rs): the new song in the corner of the screen for a few
+     seconds while Takaro is minimized or in the tray. Clicking it brings Takaro back. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Takaro</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #121212; color: #fff;
+    font-family: Roboto, 'Segoe UI', system-ui, sans-serif; user-select: none; -webkit-user-select: none; cursor: pointer; }
+  #bg { position: fixed; inset: -30px; background: #121212 center / cover no-repeat; filter: blur(30px) brightness(.35) saturate(1.4); }
+  main { position: relative; height: 100%; display: flex; align-items: center; gap: 14px; padding: 0 14px; box-sizing: border-box;
+    opacity: 0; transform: translateY(8px); transition: opacity .25s ease, transform .25s ease; }
+  main.in { opacity: 1; transform: none; }
+  #cover { flex: none; width: 64px; height: 64px; border-radius: 6px; background: #2a2a2a center / cover no-repeat;
+    box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+  .text { min-width: 0; flex: 1; }
+  .label { display: flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: .4px; color: rgba(255,255,255,.6); text-transform: uppercase; }
+  .label i { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, #ff3040, #781ec8); }
+  #title { margin-top: 4px; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #artist { margin-top: 2px; font-size: 13px; color: rgba(255,255,255,.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #bar { position: fixed; left: 0; bottom: 0; height: 2px; width: 100%; transform-origin: left; background: linear-gradient(90deg, #ff3040, #781ec8); }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<main>
+  <div id="cover"></div>
+  <div class="text">
+    <div class="label"><i></i>Takaro</div>
+    <div id="title"></div>
+    <div id="artist"></div>
+  </div>
+</main>
+<div id="bar"></div>
+<script>
+  const SHOW_MS = 5000;
+  const $ = (id) => document.getElementById(id);
+  const act = (action) => window.__TAURI_INTERNALS__.invoke('toast_action', { action }).catch(() => {});
+  let timer = 0;
+  let left = SHOW_MS;
+  let started = 0;
+  const run = () => {
+    clearTimeout(timer);
+    started = performance.now();
+    timer = setTimeout(() => act('close'), left);
+    $('bar').animate([{ transform: `scaleX(${left / SHOW_MS})` }, { transform: 'scaleX(0)' }], { duration: left, fill: 'forwards' });
+  };
+  window.show = (d) => {
+    $('title').textContent = d.title || '';
+    $('artist').textContent = d.artist || '';
+    const art = d.art ? `url("${String(d.art).replace(/"/g, '%22')}")` : '';
+    $('cover').style.backgroundImage = art;
+    $('bg').style.backgroundImage = art;
+    document.querySelector('main').classList.add('in');
+    left = SHOW_MS;
+    run();
+  };
+  // Hovering keeps it open; leaving lets it finish its time.
+  document.addEventListener('mouseenter', () => {
+    clearTimeout(timer);
+    left = Math.max(1200, left - (performance.now() - started));
+    $('bar').getAnimations().forEach((a) => a.pause());
+  });
+  document.addEventListener('mouseleave', run);
+  document.addEventListener('click', () => act('open'));
+  if (window.__TOAST__) window.show(window.__TOAST__);
+</script>
+</body>
+</html>

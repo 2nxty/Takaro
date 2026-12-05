@@ -41,6 +41,17 @@
       "desc": "Permite que mods y scripts en este equipo controlen el reproductor (reproducir, saltar, avanzar, volumen…).",
       "hint": "Los comandos van a {url} (POST, solo desde este equipo). Consulta la API en el README."
     },
+    "np": {
+      "more": "Más",
+      "immersive": "Modo inmersivo",
+      "exitImmersive": "Salir del modo inmersivo (Esc)",
+      "hidePanel": "Ocultar el panel lateral",
+      "showPanel": "Mostrar el panel lateral"
+    },
+    "toast": {
+      "title": "Notificación de canción",
+      "desc": "Muestra la canción nueva en la esquina de la pantalla cuando Takaro está minimizado o en la bandeja."
+    },
     "overlay": {
       "title": "Overlay para OBS",
       "desc": "Tarjeta de “sonando ahora” para usar como fuente de navegador en OBS.",
@@ -245,6 +256,10 @@
     "lastfm": {
       "name": "Last.fm",
       "description": "Registra (scrobble) las canciones que escuchas."
+    },
+    "now-playing": {
+      "name": "Reproduciendo",
+      "description": "La página del reproductor con la portada y la canción a la izquierda, la letra sincronizada grande a la derecha, botones Letra / A continuación y un modo inmersivo."
     },
     "sleep-timer": {
       "name": "Temporizador",

@@ -22,8 +22,8 @@ pub async fn set_mini(app: AppHandle, on: bool) -> Result<(), String> {
         }
         let w = WebviewWindowBuilder::new(&app, MINI, WebviewUrl::App("mini.html".into()))
             .title("Takaro")
-            .inner_size(320.0, 400.0)
-            .min_inner_size(240.0, 300.0)
+            .inner_size(440.0, 136.0)
+            .min_inner_size(340.0, 112.0)
             .decorations(false)
             .always_on_top(true)
             .center()

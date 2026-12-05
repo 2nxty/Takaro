@@ -30,6 +30,8 @@ fn main() {
                 "set_mini",
                 "player_state",
                 "set_taskbar_labels",
+                "song_toast",
+                "toast_action",
                 "mini_state",
                 "mini_action",
                 "lastfm_status",

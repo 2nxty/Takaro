@@ -34,12 +34,13 @@ Ele é feito com [Tauri 2](https://tauri.app) e usa o motor web que o seu sistem
 - **Links do Takaro**: links `tak://` abrem uma música, playlist ou canal direto no Takaro.
 - **Overlay para OBS**: um card local de "tocando agora" para usar como Browser Source no OBS.
 - **Discord Rich Presence**: card opcional "Ouvindo" com capa, progresso e botões.
-- **Mini player**: uma janela pequena sempre no topo com a capa, a música e os botões (o botão ao lado do histórico na barra de título).
+- **Mini player**: uma janela pequena e horizontal sempre no topo com a capa, a música, uma linha de progresso e os botões (o botão ao lado do histórico na barra de título).
 - **Timer para dormir**: no menu ⋮ do player: pausa depois de 15 min … 2 h, ou no fim da música, com o som diminuindo aos poucos.
 - **Takaro Jam**: ouçam juntos: salas compartilhadas com fila em comum, convites por código ou link `tak://jam/…` (veja [Takaro Jam](#takaro-jam)).
 - **Last.fm**: conecte sua conta em Configurações → Geral para registrar (scrobble) o que você ouve.
 - **Botões na barra de tarefas** (Windows): anterior / tocar-pausar / próxima na miniatura da janela.
 - **API de controle externo**: mods e scripts no seu computador podem tocar, pular, avançar e mudar o volume (veja [API de controle externo](#api-de-controle-externo)).
+- **Notificação de música**: com o Takaro minimizado ou na bandeja, um card com a música nova aparece no canto da tela por alguns segundos (clique para voltar ao Takaro).
 - **Ícone na bandeja**: música atual, tocar/pausar, anterior/próxima, mostrar/esconder, configurações e sair pela área de notificação.
 - **Atualização automática**: procura uma release nova no GitHub e, depois que você confirma, troca o exe e reinicia.
 - **Leve no PC**: scripts orientados a eventos, otimizações opcionais de CPU/memória, e o WebView2 reduz a memória enquanto a janela está minimizada ou escondida.
@@ -85,6 +86,7 @@ Clique no botão **Configurações do Takaro** (ícone de sliders) na barra supe
 | **Volume preciso** | Roda do mouse sobre a barra do player, setas ↑/↓, um indicador pequeno de porcentagem acima do volume, e o volume fica salvo entre sessões. | Passo (%), setas |
 | **Seletor de qualidade** | Botão sobre o player para escolher a qualidade do stream. | — |
 | **Vídeo ou capa** | Escolha o que o player mostra: botão Música/Vídeo, sempre só a capa (sem vídeo), ou nada (a fila ocupa a tela). | O player mostra |
+| **Tocando agora** | O visual da página do player (ligado por padrão): a capa com a música e o artista embaixo à esquerda, a letra sincronizada grande à direita (a linha cantada vai se preenchendo, as outras ficam apagadas e desfocadas), botões **Letra** / **A seguir** no lugar das quatro abas (comentários e relacionados ficam no menu ⋯), o lado direito alinhado com a capa e a música embaixo dela, uma lista "A seguir" compacta, um botão que esconde o lado direito (só a capa, no centro) e um modo imersivo em tela cheia (Esc para sair). Músicas sem letra mostram a fila. As capas das próximas músicas da fila são carregadas antes, então aparecem na hora. | — |
 | **Fundo do player** | A capa da música atual, desfocada, como fundo na janela inteira enquanto o player está aberto. | — |
 | **Barra do player** | Personalizações da barra na parte de baixo. | Barra de vidro (barra e menus translúcidos, com vidro fosco), centralizar botões (controles no meio com os tempos de cada lado, informações da música à esquerda) |
 | **Letras sincronizadas** | Letras sincronizadas na aba Letra (veja abaixo). | Abrir a aba Letra quando encontrar a letra |
@@ -98,7 +100,7 @@ As configurações visuais (fundo do player, barra do player) e a maioria das op
 
 ## Letras sincronizadas
 
-Abra a aba **Letra** do player. O Takaro procura a música primeiro no [Better Lyrics](https://better-lyrics.boidu.dev) e depois no [LRCLIB](https://lrclib.net); quando existe letra sincronizada, a linha atual fica destacada e acompanha a música, e clicar numa linha pula para aquele ponto. Se só existir o texto, ele aparece como está; se nada for encontrado, fica a letra do próprio YouTube Music. Um selo pequeno mostra de onde veio a letra.
+Abra a aba **Letra** do player. O Takaro procura a música primeiro no [Better Lyrics](https://better-lyrics.boidu.dev) e depois no [LRCLIB](https://lrclib.net); quando existe letra sincronizada, a linha atual fica destacada e acompanha a música, e clicar numa linha pula para aquele ponto. Se só existir o texto, ele aparece como está; se nada for encontrado, fica a letra do próprio YouTube Music. Um selo pequeno mostra de onde veio a letra. Os resultados ficam guardados no disco (algumas centenas de músicas) e a próxima música da fila é buscada antes, então a letra aparece na hora.
 
 ## Takaro Jam
 
@@ -164,14 +166,14 @@ Content-Type: application/json
 | `next`, `previous` | — | Próxima / anterior |
 | `seek` | segundos | Vai para esse ponto da música |
 | `volume` | 0–100 | Muda o volume (fica salvo como no controle de volume) |
-| `shuffle` | — | Embaralha a fila |
+| `shuffle` | — | Liga / desliga a ordem aleatória |
 | `repeat` | — | Modo de repetição: desligado → todas → uma |
 
 Respostas: `200 {"ok":true}`; `400` para ação desconhecida; `403` sem o cabeçalho `X-Takaro-Control: 1` ou quando o `Host` não é `127.0.0.1:<porta>` / `localhost:<porta>`; `404` com o Controle externo desligado; `503` se o player não estiver pronto.
 
 O cabeçalho próprio é o que impede sites de usar a API: um navegador só pode mandá-lo depois de um preflight CORS, que o Takaro nunca permite. A checagem do `Host` bloqueia DNS rebinding.
 
-**Ler o estado:** `GET http://127.0.0.1:13091/now-playing` traz a música atual (`track`: título, artista, álbum, capa, posição, duração, pausado). Com o Controle externo ligado, traz também `controls` (as ações acima) e `state`, por exemplo `{"repeat": "ALL", "volume": 42, "muted": false}`.
+**Ler o estado:** `GET http://127.0.0.1:13091/now-playing` traz a música atual (`track`: título, artista, álbum, capa, posição, duração, pausado). Com o Controle externo ligado, traz também `controls` (as ações acima) e `state`, por exemplo `{"shuffle": true, "repeat": "ALL", "volume": 42, "muted": false}`.
 
 Exemplo (PowerShell):
 
@@ -287,6 +289,7 @@ Takaro/
 │  │  ├─ overlay.rs           # Servidor HTTP local do overlay para OBS (overlay.html)
 │  │  ├─ updater.rs           # Consulta as releases do GitHub e troca o exe
 │  │  ├─ taskbar.rs           # Botões na barra de tarefas do Windows
+│  │  ├─ toast.rs             # Card de notificação de música (ui/toast.html)
 │  │  ├─ tray.rs              # Ícone e menu da bandeja
 │  │  ├─ mini.rs              # Janela do mini player (ui/mini.html)
 │  │  ├─ lastfm.rs            # Login e scrobble do Last.fm

@@ -44,6 +44,8 @@
   T.closeToTray = () => stored.__takaro?.closeToTray ?? true; // default: X hides to the tray
   T.zoom = () => Math.min(1.2, Math.max(0.8, Number(stored.__takaro?.zoom) || 1)); // page scaling
   T.overlayEnabled = () => !!stored.__takaro?.overlay;
+  /** Song notification while minimized / in the tray (on by default). */
+  T.songToast = () => stored.__takaro?.songToast !== false;
   // OBS overlay settings, as passed to the `set_overlay` command.
   T.OVERLAY_DEFAULTS = { port: 13091, from: '#ff3040', to: '#781ec8' };
   /** External control (mods, scripts): POST /control on the same local server. Off by default. */
@@ -256,7 +258,7 @@
         const t = Number(s);
         if (Number.isFinite(t)) api.seekTo?.(Math.max(0, t), true);
       },
-      shuffle: () => press('.shuffle'),
+      shuffle: () => press('.shuffle'), // toggles (state: playerState().shuffle)
       repeat: () => press('.repeat'), // NONE → ALL → ONE → NONE
       /** 0–100. Through the precise-volume plugin when it's on (it remembers the level). */
       volume: (v) => {
@@ -272,8 +274,9 @@
     T.control.run = ({ action, value } = {}) => {
       if (T.CONTROL_ACTIONS.includes(action)) T.control[action](value);
     };
-    /** What the player's toggles show, for the control API: { repeat, volume, muted }. */
+    /** What the player's toggles show, for the control API: { shuffle, repeat, volume, muted }. */
     T.playerState = () => ({
+      shuffle: !!T.$('ytmusic-player-bar')?.hasAttribute('shuffle-on'),
       repeat: T.$('ytmusic-player-bar')?.getAttribute('repeat-mode') || 'NONE', // NONE | ALL | ONE
       volume: api.getVolume?.() ?? null,
       muted: !!api.isMuted?.(),

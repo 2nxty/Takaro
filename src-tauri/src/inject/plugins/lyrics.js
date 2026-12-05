@@ -1,6 +1,8 @@
 // Synced lyrics — replaces the content of YouTube Music's Lyrics tab with time-synced lines.
 // Providers (in order): Better Lyrics (cache-first public API) → LRCLIB. Falls back to plain text,
 // and leaves YouTube Music's own lyrics alone when nothing is found.
+// Results are kept on disk (IndexedDB, a few hundred songs) and the next song in the queue is
+// looked up ahead of time, so lyrics show up at once instead of popping in.
 // Inspired by ytmdesktop2's lyrics plugin (CC0) and Better Lyrics / LRCLIB.
 (() => {
   const T = window.Takaro;
@@ -82,6 +84,58 @@
     return null;
   };
 
+  // ── Disk cache (IndexedDB): videoId → { r: result | null, at: time } ──
+  // Found lyrics are kept 60 days, "nothing found" 3 days (they may show up later). At most 400 songs.
+  const DAY = 864e5;
+  const KEEP_FOUND = 60 * DAY;
+  const KEEP_MISS = 3 * DAY;
+  const MAX = 400;
+  let dbp = null;
+  const db = () => (dbp ||= new Promise((resolve) => {
+    try {
+      const req = indexedDB.open('takaro-cache', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('lyrics');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch { resolve(null); }
+  }));
+  const store = async (mode) => (await db())?.transaction('lyrics', mode).objectStore('lyrics');
+  const asPromise = (req) => new Promise((resolve) => { req.onsuccess = () => resolve(req.result); req.onerror = () => resolve(undefined); });
+  const disk = {
+    async get(id) {
+      try {
+        const e = await asPromise((await store('readonly')).get(id));
+        if (!e) return undefined;
+        if (Date.now() - e.at > (e.r ? KEEP_FOUND : KEEP_MISS)) return undefined;
+        return e.r;
+      } catch { return undefined; }
+    },
+    async set(id, r) {
+      try { (await store('readwrite')).put({ r, at: Date.now() }, id); } catch {}
+    },
+    // Oldest entries out once there are too many (checked once per session).
+    async prune() {
+      try {
+        const os = await store('readwrite');
+        const n = await asPromise(os.count());
+        if (!(n > MAX)) return;
+        const all = [];
+        await new Promise((resolve) => {
+          const cur = os.openCursor();
+          cur.onsuccess = () => {
+            const c = cur.result;
+            if (!c) return resolve();
+            all.push([c.key, c.value.at]);
+            c.continue();
+          };
+          cur.onerror = () => resolve();
+        });
+        const os2 = await store('readwrite');
+        all.sort((a, b) => a[1] - b[1]).slice(0, all.length - MAX).forEach(([k]) => os2.delete(k));
+      } catch {}
+    },
+  };
+
   // "Artist - Song (Official Video)" → cleaner search terms.
   const cleanTitle = (s) => s.replace(/\s*[([][^)\]]*(official|video|audio|lyric|mv|visualizer|remaster)[^)\]]*[)\]]/gi, '').trim();
 
@@ -92,9 +146,34 @@
 
     onPlayer(api, cfg) {
       T.css(CSS);
-      const cache = new Map(); // videoId → result | null
+      const cache = new Map(); // videoId → result | null (this session; the disk cache is behind it)
+      const pending = new Map(); // videoId → Promise<result | null> (a lookup in flight)
+      setTimeout(() => disk.prune(), 20000);
+
+      // Memory → disk → the providers. Shared by the current song and the look-ahead.
+      const lookup = (info) => {
+        const id = info.videoId;
+        if (cache.has(id)) return Promise.resolve(cache.get(id));
+        if (pending.has(id)) return pending.get(id);
+        const job = (async () => {
+          const saved = await disk.get(id);
+          if (saved !== undefined) return saved;
+          let result = null;
+          let failed = false;
+          try {
+            result = (await betterLyrics(info)) || (await lrclib(info));
+          } catch { failed = true; }
+          if (!failed) disk.set(id, result);
+          return result;
+        })().then((result) => {
+          cache.set(id, result);
+          pending.delete(id);
+          return result;
+        });
+        pending.set(id, job);
+        return job;
+      };
       let current = { id: null, result: null };
-      let controller = null;
       let host = null;
       let lineEls = [];
       let activeIndex = -1;
@@ -129,7 +208,7 @@
         host.dataset.id = current.id;
         lineEls = result.lines.map((l) =>
           l.text
-            ? T.h('div', { class: 'tk-ly-line', onclick: () => result.synced && api.seekTo(l.t, true) }, l.text)
+            ? T.h('div', { class: 'tk-ly-line', onclick: () => result.synced && api.seekTo(l.t, true) }, T.h('span', null, l.text))
             : T.h('div', { class: 'tk-ly-gap' }));
         host.append(...lineEls, T.h('div', { class: 'tk-ly-source' },
           `${result.source} · ${T.t(result.synced ? 'plugins.lyrics.synced' : 'plugins.lyrics.plain')}`));
@@ -149,31 +228,46 @@
           if (result.lines[k].t <= t) i = k;
           else break;
         }
-        if (i === activeIndex) return;
+        if (i === activeIndex) {
+          if (!running) fill(); // the player page was reopened, or playback resumed
+          return;
+        }
         lineEls.forEach((el, k) => {
           el.classList.toggle('active', k === i);
           el.classList.toggle('past', k < i);
+          el.classList.toggle('near', Math.abs(k - i) === 1);
+          if (k !== i) el.style.removeProperty('--p');
         });
         activeIndex = i;
         if (i >= 0 && Date.now() - userScrolledAt > 4000) lineEls[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
+        fill();
       };
 
-      const load = async () => {
-        const info = trackInfo();
-        if (!info.videoId || !info.title || info.videoId === current.id) return;
-        current = { id: info.videoId, result: cache.get(info.videoId) ?? null };
-        render();
-        if (cache.has(info.videoId)) return;
-        controller?.abort();
-        controller = new AbortController();
-        const signal = controller.signal;
-        let result = null;
-        try {
-          result = (await betterLyrics(info, signal)) || (await lrclib(info, signal));
-        } catch {}
-        if (signal.aborted) return;
-        cache.set(info.videoId, result);
-        if (current.id !== info.videoId) return;
+      // The line being sung fills up from left to right (Now playing style), smoothly while playing:
+      // how far into the line we are, up to the next line (or 6 s for the last one).
+      let filling = 0;
+      let running = false;
+      const fill = () => {
+        cancelAnimationFrame(filling);
+        running = false;
+        const result = current.result;
+        if (!host?.isConnected || !result?.synced || activeIndex < 0 || !document.documentElement.classList.contains('tk-np')) return;
+        if (!T.$('ytmusic-app-layout')?.hasAttribute('player-page-open')) return; // not on screen
+        const el = lineEls[activeIndex];
+        const line = result.lines[activeIndex];
+        const next = result.lines.slice(activeIndex + 1).find((l) => l.text);
+        const span = Math.max(0.5, Math.min((next?.t ?? line.t + 6) - line.t, 12));
+        const t = (api.getCurrentTime?.() || 0) + 0.15;
+        el.style.setProperty('--p', `${Math.max(0, Math.min(100, ((t - line.t) / span) * 100)).toFixed(1)}%`);
+        const video = T.$('#movie_player video');
+        if (video && !video.paused && !document.hidden) {
+          running = true;
+          filling = requestAnimationFrame(fill);
+        }
+      };
+      document.addEventListener('play', () => fill(), true);
+
+      const show = (result) => {
         current.result = result;
         // YTM disables its Lyrics tab when it has none; ours make it usable.
         const header = lyricsHeader();
@@ -183,7 +277,34 @@
           if (cfg.autoOpen && T.$('ytmusic-app-layout')?.hasAttribute('player-page-open')) header.click();
         }
         render();
+        announce();
       };
+      const load = async () => {
+        const info = trackInfo();
+        if (!info.videoId || !info.title || info.videoId === current.id) return;
+        current = { id: info.videoId, result: cache.get(info.videoId) ?? null };
+        if (cache.has(info.videoId)) show(current.result);
+        else {
+          render();
+          const result = await lookup(info);
+          if (current.id === info.videoId) show(result);
+        }
+        setTimeout(prefetch, 4000);
+      };
+
+      // The next song in the queue, looked up ahead of time (with the queue's own title / artist / length).
+      const prefetch = () => {
+        const items = [...document.querySelectorAll('ytmusic-player-page #queue ytmusic-player-queue-item')].filter((e) => e.offsetParent);
+        const i = items.findIndex((e) => e.hasAttribute('selected'));
+        const d = i >= 0 ? items[i + 1]?.data : null;
+        const title = cleanTitle(d?.title?.runs?.map((r) => r.text).join('') || '');
+        const artist = (d?.shortBylineText?.runs?.map((r) => r.text).join('') || '').replace(/\s*-\s*Topic$/i, '').split(/\s*[,&•]\s*/)[0];
+        if (!d?.videoId || !title || !artist || cache.has(d.videoId) || pending.has(d.videoId)) return;
+        const [m, sec] = (d.lengthText?.runs?.[0]?.text || '').split(':').map(Number);
+        lookup({ videoId: d.videoId, title, artist, album: '', duration: Number.isFinite(sec) ? m * 60 + sec : 0 });
+      };
+      // Tells the Now playing style whether this song has lyrics (it shows them or the queue).
+      const announce = () => document.dispatchEvent(new CustomEvent('takaro:lyrics', { detail: { found: !!current.result } }));
 
       // Metadata settles a moment after the track changes.
       document.addEventListener('takaro:dataloaded', () => [300, 1500].forEach((ms) => setTimeout(load, ms)));

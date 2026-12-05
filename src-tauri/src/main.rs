@@ -11,6 +11,7 @@ mod lastfm;
 mod links;
 mod mini;
 mod overlay;
+mod toast;
 #[cfg(windows)]
 mod taskbar;
 #[cfg_attr(not(windows), path = "stubs/perf.rs")]
@@ -89,6 +90,7 @@ const INJECT: &str = concat!(
     include_str!("inject/plugins/player-background.js"), "\n",
     include_str!("inject/plugins/player-bar.js"), "\n",
     include_str!("inject/plugins/lyrics.js"), "\n",
+    include_str!("inject/plugins/now-playing.js"), "\n",
     include_str!("inject/plugins/share-links.js"), "\n",
     include_str!("inject/plugins/sleep-timer.js"), "\n",
     include_str!("inject/plugins/smooth-audio.js"), "\n",
@@ -352,6 +354,8 @@ fn main() {
             overlay::set_overlay,
             overlay::player_state,
             set_taskbar_labels,
+            toast::song_toast,
+            toast::toast_action,
             updater::check_update,
             updater::install_update,
             extensions::list_extensions,

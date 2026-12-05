@@ -66,12 +66,13 @@ It is built with [Tauri 2](https://tauri.app) and uses the web engine your syste
 - **Takaro links** — `tak://` links open a song, playlist or channel straight in Takaro.
 - **OBS overlay** — a local "now playing" card for an OBS Browser Source.
 - **Discord Rich Presence** — optional "Listening to" card with cover art, progress and buttons.
-- **Mini player** — a small always-on-top window with the cover, the song and the playback buttons (the button next to history in the title bar).
+- **Mini player** — a small, horizontal always-on-top window with the cover, the song, a progress line and the playback buttons (the button next to history in the title bar).
 - **Sleep timer** — in the player's ⋮ menu: pause after 15 min … 2 h, or at the end of the song, with a fade-out.
 - **Takaro Jam** — listen together: shared rooms with a common queue, invites by code or `tak://jam/…` link (see [Takaro Jam](#takaro-jam)).
 - **Last.fm** — connect your account in Settings → General to scrobble what you listen to.
 - **Taskbar buttons** (Windows) — previous / play-pause / next under the window's preview.
 - **External control API** — mods and scripts on your computer can play, skip, seek and change the volume (see [External control API](#external-control-api)).
+- **Song notification** — when Takaro is minimized or in the tray, a small card with the new song shows in the corner of the screen for a few seconds (click it to bring Takaro back).
 - **Tray icon** — now playing, play/pause, previous/next, show/hide, settings and quit from the notification area.
 - **Auto-update** — checks GitHub for a new release and, after you confirm, replaces the exe and restarts.
 - **Light on resources** — event-driven scripts, optional CPU/memory optimizations, and WebView2 trims its memory while the window is minimized or hidden.
@@ -117,6 +118,7 @@ Open the **Takaro settings** button (sliders icon) in the YouTube Music top bar,
 | **Precise volume** | Mouse wheel over the player bar, ↑/↓ arrow keys, a small percentage indicator above the volume slider, and volume remembered between sessions. | Step (%), arrow keys |
 | **Quality selector** | Button over the player to pick the stream quality. | — |
 | **Video or cover** | Choose what the player shows: a Song/Video switch, always the cover art (no video), or nothing (the queue fills the page). | Player shows |
+| **Now playing** | The player page's look (on by default): the cover with the song and artist under it on the left, big synced lyrics on the right (the line being sung fills up, the others are dimmed and blurred), **Lyrics** / **Up next** buttons instead of the four tabs (comments and related are in the ⋯ menu), the right side lined up with the cover and the song under it, a compact Up next list, a button that hides the right side (only the cover, in the middle) and an immersive fullscreen mode (Esc to leave). Songs without lyrics show the queue. The covers of the next songs in the queue are loaded ahead of time, so they show at once. | — |
 | **Player background** | The current cover art, blurred, as the backdrop over the whole window while the player is open. | — |
 | **Player bar** | Customizations for the bar at the bottom. | Glass bar (see-through, frosted bar and menus), center buttons (playback controls in the middle with the times on each side, song info on the left) |
 | **Synced lyrics** | Time-synced lyrics in the Lyrics tab (see below). | Open the Lyrics tab when lyrics are found |
@@ -130,7 +132,7 @@ Visual settings (player background, player bar) and most options apply instantly
 
 ## Synced lyrics
 
-Open the **Lyrics** tab of the player. Takaro looks the song up on [Better Lyrics](https://better-lyrics.boidu.dev) first and [LRCLIB](https://lrclib.net) next; when synced lyrics exist, the current line is highlighted and followed as the song plays, and clicking a line seeks to it. If only plain text is found it is shown as is, and if nothing is found YouTube Music's own lyrics stay. A small badge shows where the lyrics came from.
+Open the **Lyrics** tab of the player. Takaro looks the song up on [Better Lyrics](https://better-lyrics.boidu.dev) first and [LRCLIB](https://lrclib.net) next; when synced lyrics exist, the current line is highlighted and followed as the song plays, and clicking a line seeks to it. If only plain text is found it is shown as is, and if nothing is found YouTube Music's own lyrics stay. A small badge shows where the lyrics came from. Results are kept on disk (a few hundred songs) and the next song in the queue is looked up ahead of time, so lyrics show up at once.
 
 ## Takaro Jam
 
@@ -196,14 +198,14 @@ Content-Type: application/json
 | `next`, `previous` | — | Next / previous song |
 | `seek` | seconds | Jumps to that point of the song |
 | `volume` | 0–100 | Sets the volume (remembered like the volume slider) |
-| `shuffle` | — | Shuffles the queue |
+| `shuffle` | — | Shuffle on / off |
 | `repeat` | — | Repeat mode: off → all → one |
 
 Answers: `200 {"ok":true}`; `400` for an unknown action; `403` without the `X-Takaro-Control: 1` header or when the `Host` isn't `127.0.0.1:<port>` / `localhost:<port>`; `404` while External control is off; `503` if the player isn't ready.
 
 The custom header is what keeps websites out: a browser can only send it after a CORS preflight, which Takaro never allows. The `Host` check blocks DNS rebinding.
 
-**Read the state:** `GET http://127.0.0.1:13091/now-playing` returns the current song (`track`: title, artist, album, artwork, position, duration, paused). While External control is on, it also has `controls` (the actions above) and `state`, for example `{"repeat": "ALL", "volume": 42, "muted": false}`.
+**Read the state:** `GET http://127.0.0.1:13091/now-playing` returns the current song (`track`: title, artist, album, artwork, position, duration, paused). While External control is on, it also has `controls` (the actions above) and `state`, for example `{"shuffle": true, "repeat": "ALL", "volume": 42, "muted": false}`.
 
 Example (PowerShell):
 
@@ -328,6 +330,7 @@ Takaro/
 │  │  ├─ overlay.rs           # Local HTTP server for the OBS overlay (overlay.html)
 │  │  ├─ updater.rs           # Checks GitHub releases and replaces the exe
 │  │  ├─ taskbar.rs           # Windows taskbar buttons
+│  │  ├─ toast.rs             # Song notification card (ui/toast.html)
 │  │  ├─ tray.rs              # Tray icon and menu
 │  │  ├─ mini.rs              # Mini player window (ui/mini.html)
 │  │  ├─ lastfm.rs            # Last.fm sign-in and scrobbling

@@ -41,6 +41,17 @@
       "desc": "Lets mods and scripts on this computer control the player (play, skip, seek, volume…).",
       "hint": "Commands go to {url} (POST, only from this computer). See the README for the API."
     },
+    "np": {
+      "more": "More",
+      "immersive": "Immersive mode",
+      "exitImmersive": "Exit immersive mode (Esc)",
+      "hidePanel": "Hide the side panel",
+      "showPanel": "Show the side panel"
+    },
+    "toast": {
+      "title": "Song notification",
+      "desc": "Shows the new song in the corner of the screen when Takaro is minimized or in the tray."
+    },
     "overlay": {
       "title": "OBS overlay",
       "desc": "Now-playing card for an OBS Browser Source.",
@@ -245,6 +256,10 @@
     "lastfm": {
       "name": "Last.fm",
       "description": "Scrobbles the songs you listen to."
+    },
+    "now-playing": {
+      "name": "Now playing",
+      "description": "The player page with the cover and song on the left, big synced lyrics on the right, Lyrics / Up next buttons and an immersive mode."
     },
     "sleep-timer": {
       "name": "Sleep timer",

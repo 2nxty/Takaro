@@ -41,6 +41,17 @@
       "desc": "Permite que mods e scripts neste computador controlem o player (tocar, pular, avançar, volume…).",
       "hint": "Os comandos vão para {url} (POST, só deste computador). Veja a API no README."
     },
+    "np": {
+      "more": "Mais",
+      "immersive": "Modo imersivo",
+      "exitImmersive": "Sair do modo imersivo (Esc)",
+      "hidePanel": "Esconder o painel lateral",
+      "showPanel": "Mostrar o painel lateral"
+    },
+    "toast": {
+      "title": "Notificação de música",
+      "desc": "Mostra a música nova no canto da tela quando o Takaro está minimizado ou na bandeja."
+    },
     "overlay": {
       "title": "Overlay para OBS",
       "desc": "Card de “tocando agora” para usar como Browser Source no OBS.",
@@ -245,6 +256,10 @@
     "lastfm": {
       "name": "Last.fm",
       "description": "Registra (scrobble) as músicas que você ouve."
+    },
+    "now-playing": {
+      "name": "Tocando agora",
+      "description": "A página do player com a capa e a música à esquerda, a letra sincronizada grande à direita, botões Letra / A seguir e um modo imersivo."
     },
     "sleep-timer": {
       "name": "Timer para dormir",

@@ -986,81 +986,34 @@
     const zoomSelect = h('select', { 'aria-label': T.t('ui.zoom'), onchange: () => T.setZoom(Number(zoomSelect.value)) },
       [0.8, 0.9, 1, 1.1, 1.2].map((z) => h('option', { value: z, selected: Math.abs(T.zoom() - z) < 0.01 }, `${Math.round(z * 100)}%`)));
 
-    // OBS overlay: local now-playing page for a Browser Source
-    const overlayUrl = h('input', { class: 'tk-url', type: 'text', readonly: true, value: '' });
-    // The address the server reports, plus the chosen style (?layout=…), which is what gets copied.
-    let overlayBase = '';
-    const LAYOUTS = ['card', 'compact', 'text'];
-    const showUrl = () => {
-      const layout = layoutSelect.value;
-      overlayUrl.value = overlayBase && (layout === 'card' ? overlayBase : `${overlayBase}?layout=${layout}`);
-    };
-    const layoutSelect = h('select', { 'aria-label': T.t('ui.overlay.style'), onchange: () => {
-      T.save('__takaro', { overlayLayout: layoutSelect.value });
-      showUrl();
-    } }, LAYOUTS.map((l) => h('option', { value: l, selected: l === T.overlayLayout() }, T.t(`ui.overlay.styles.${l}`))));
-    const overlayCopy = h('button', { class: 'tk-btn', type: 'button', onclick: async () => {
+    // External control: the local API's port and address (apps like Takaro for Stream use it).
+    const controlStatus = h('span', { class: 'tk-status' });
+    const controlHint = h('div', { class: 'tk-desc' });
+    const showHint = () => controlHint.textContent = T.t('ui.control.hint', { url: `http://127.0.0.1:${T.controlPort()}` });
+    showHint();
+    const applyControl = async (on) => {
+      controlDetails.hidden = !on;
       try {
-        await navigator.clipboard.writeText(overlayUrl.value);
-        overlayCopy.textContent = T.t('ui.overlay.copied');
-        setTimeout(() => (overlayCopy.textContent = T.t('ui.overlay.copy')), 1500);
+        await T.invoke('set_control', T.controlArgs(on));
+        controlStatus.textContent = '';
       } catch (e) {
-        report(e);
+        controlStatus.className = 'tk-status error';
+        controlStatus.textContent = T.t('ui.control.error', { error: String(e) });
+        fade(controlStatus);
       }
-    } }, T.t('ui.overlay.copy'));
-    const overlayStatus = h('span', { class: 'tk-status' });
-    const args = T.overlayArgs();
-    const portInput = h('input', { type: 'number', min: 1024, max: 65535, value: args.port, 'aria-label': T.t('ui.overlay.port'),
+    };
+    const portInput = h('input', { type: 'number', min: 1024, max: 65535, value: T.controlPort(), 'aria-label': T.t('ui.control.port'),
       onchange: () => {
-        const port = Math.min(65535, Math.max(1024, Math.round(Number(portInput.value)) || T.OVERLAY_DEFAULTS.port));
+        const port = Math.min(65535, Math.max(1024, Math.round(Number(portInput.value)) || T.CONTROL_PORT));
         portInput.value = port;
         T.save('__takaro', { overlayPort: port });
-        applyOverlay(true);
+        showHint();
+        applyControl(true);
       } });
-    const colorInput = (key, value) => {
-      const input = h('input', { type: 'color', class: 'tk-color', value, 'aria-label': T.t('ui.overlay.gradient'),
-        onchange: () => {
-          T.save('__takaro', { [key]: input.value });
-          applyOverlay(true);
-          preview.style.background = `linear-gradient(90deg, ${fromInput.value}, ${toInput.value})`;
-        } });
-      return input;
-    };
-    const fromInput = colorInput('overlayFrom', args.from);
-    const toInput = colorInput('overlayTo', args.to);
-    const preview = h('span', { class: 'tk-gradient', style: `background: linear-gradient(90deg, ${args.from}, ${args.to})` });
-    const resetColors = h('button', { class: 'tk-btn', type: 'button', onclick: () => {
-      T.save('__takaro', { overlayFrom: undefined, overlayTo: undefined });
-      fromInput.value = T.OVERLAY_DEFAULTS.from;
-      toInput.value = T.OVERLAY_DEFAULTS.to;
-      preview.style.background = `linear-gradient(90deg, ${fromInput.value}, ${toInput.value})`;
-      applyOverlay(true);
-    } }, T.t('ui.overlay.reset'));
-    const overlayDetails = h('div', { class: 'tk-opts', hidden: !T.overlayEnabled() },
-      h('div', { class: 'tk-field' }, overlayUrl, overlayCopy),
-      h('div', { class: 'tk-field' }, h('span', null, T.t('ui.overlay.style')), layoutSelect),
-      h('div', { class: 'tk-field' }, h('span', null, T.t('ui.overlay.port')), portInput),
-      h('div', { class: 'tk-field' }, h('span', null, T.t('ui.overlay.gradient')),
-        h('div', { class: 'tk-actions', style: 'gap:8px' }, fromInput, preview, toInput, resetColors)),
-      h('div', { class: 'tk-desc' }, T.t('ui.overlay.hint')),
-      overlayStatus);
-    const applyOverlay = async (on) => {
-      overlayDetails.hidden = !on;
-      try {
-        overlayBase = await T.invoke('set_overlay', T.overlayArgs(on));
-        showUrl();
-        overlayStatus.textContent = '';
-      } catch (e) {
-        overlayStatus.className = 'tk-status error';
-        overlayStatus.textContent = T.t('ui.overlay.error', { error: String(e) });
-        fade(overlayStatus);
-      }
-    };
-    if (T.overlayEnabled()) applyOverlay(true);
-
-    // External control: the address mods and scripts send commands to.
     const controlDetails = h('div', { class: 'tk-opts', hidden: !T.controlEnabled() },
-      h('div', { class: 'tk-desc' }, T.t('ui.control.hint', { url: `http://127.0.0.1:${T.overlayArgs().port}/control` })));
+      h('div', { class: 'tk-field' }, h('span', null, T.t('ui.control.port')), portInput),
+      controlHint,
+      controlStatus);
 
     // Last.fm: connect / disconnect (hidden when the build has no Last.fm API key).
     const lastfmCard = h('section', { class: 'tk-card', hidden: true });
@@ -1105,21 +1058,18 @@
       h('section', { class: 'tk-card' }, h('div', { class: 'tk-row' }, h('div', { class: 'tk-name' }, T.t('ui.closeAction')), closeSelect)),
       h('section', { class: 'tk-card' },
         h('div', { class: 'tk-row' },
-          h('div', null, h('div', { class: 'tk-name' }, T.t('ui.overlay.title')), h('div', { class: 'tk-desc' }, T.t('ui.overlay.desc'))),
-          switchEl(T.overlayEnabled(), T.t('ui.overlay.title'), (on) => {
-            T.save('__takaro', { overlay: on });
-            applyOverlay(on);
-          })),
-        overlayDetails),
-      h('section', { class: 'tk-card' },
-        h('div', { class: 'tk-row' },
           h('div', null, h('div', { class: 'tk-name' }, T.t('ui.control.title')), h('div', { class: 'tk-desc' }, T.t('ui.control.desc'))),
           switchEl(T.controlEnabled(), T.t('ui.control.title'), (on) => {
             T.save('__takaro', { control: on });
-            controlDetails.hidden = !on;
-            T.invoke('set_overlay', T.overlayArgs()).catch(report);
+            applyControl(on);
           })),
         controlDetails),
+      // Song requests from Twitch chat and the OBS overlay live in a separate app now.
+      h('section', { class: 'tk-card' },
+        h('div', { class: 'tk-row' },
+          h('div', null, h('div', { class: 'tk-name' }, 'Takaro for Stream'), h('div', { class: 'tk-desc' }, T.t('ui.stream.desc'))),
+          h('button', { class: 'tk-btn', type: 'button', onclick: () => T.invoke('open_external', { url: 'https://stream.takaro.im' }).catch(report) },
+            T.t('ui.stream.open')))),
       h('section', { class: 'tk-card' },
         h('div', { class: 'tk-row' },
           h('div', null, h('div', { class: 'tk-name' }, T.t('ui.toast.title')), h('div', { class: 'tk-desc' }, T.t('ui.toast.desc'))),
@@ -1212,7 +1162,7 @@
 
   const init = async () => {
     T.css(CSS);
-    if (T.overlayEnabled() || T.controlEnabled()) T.invoke('set_overlay', T.overlayArgs()).catch(report);
+    if (T.controlEnabled()) T.invoke('set_control', T.controlArgs()).catch(report);
     // The player's toggles (shuffle, repeat, volume) for the control API's /now-playing, when they change.
     let sentState = '';
     setInterval(() => {
@@ -1263,6 +1213,37 @@
     const maxBtn = h('button', { class: 'tb-win', type: 'button', onclick: win('toggle-maximize') },
       h('span', { class: 'tb-maximize' }, winIcon(['rect', { x: '.5', y: '.5', width: '9', height: '9' }])),
       h('span', { class: 'tb-restore' }, winIcon(['path', { d: 'M2.5 2.5V.5h7v7h-2' }], ['rect', { x: '.5', y: '2.5', width: '7', height: '7' }])));
+    // ── An app using the control API: a badge in the title bar, right of the logo ──
+    // Shown while an app (a mod, a stream bot…) sends commands or reads the queue through the
+    // external control API, and for a minute after its last request. It names the app when the app
+    // sends an X-Takaro-Client header. A click opens the settings (where the API is turned off).
+    const apiBadge = h('button', { class: 'tb-api', type: 'button', hidden: true, onclick: () => T.openSettings() },
+      h('span', { class: 'tb-api-dot' }), h('span', { class: 'tb-api-label' }));
+    T.css(`
+      #takaro-titlebar .tb-api { position: fixed; z-index: 2; display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px 0 9px;
+        border: 0; border-radius: 13px; background: rgba(62,166,255,.16); color: #9fd2ff; font: 600 12px Roboto, sans-serif;
+        white-space: nowrap; cursor: pointer; -webkit-app-region: no-drag; }
+      #takaro-titlebar .tb-api[hidden] { display: none; }
+      #takaro-titlebar .tb-api:hover { background: rgba(62,166,255,.26); }
+      #takaro-titlebar .tb-api-label { overflow: hidden; text-overflow: ellipsis; }
+      #takaro-titlebar .tb-api-dot { width: 8px; height: 8px; border-radius: 50%; background: #3ea6ff; flex: none; }
+      #takaro-titlebar .tb-api.ping .tb-api-dot { animation: tk-api-ping .9s ease-out; }
+      @keyframes tk-api-ping { 0% { box-shadow: 0 0 0 0 rgba(62,166,255,.8); } 100% { box-shadow: 0 0 0 9px rgba(62,166,255,0); } }
+    `);
+    {
+      let idle = 0;
+      T.apiActivity = ({ client, what } = {}) => {
+        const name = String(client || '').trim() || T.t('ui.control.someApp');
+        apiBadge.querySelector('.tb-api-label').textContent = T.t('ui.control.badge'); // short: the name is in the tooltip
+        apiBadge.title = `${T.t('ui.control.badgeTitle', { app: name })}${what ? ` (${what})` : ''}`;
+        apiBadge.hidden = false;
+        apiBadge.classList.remove('ping');
+        void apiBadge.offsetWidth; // restart the ping
+        apiBadge.classList.add('ping');
+        clearTimeout(idle);
+        idle = setTimeout(() => (apiBadge.hidden = true), 60000);
+      };
+    }
     const titlebar = h('div', { id: 'takaro-titlebar' },
       h('div', { class: 'tb-left' },
         tbIcon('menu', ICONS.menu, () => T.$('ytmusic-nav-bar #guide-button')?.click()),
@@ -1309,6 +1290,7 @@
       },
     };
     T.bar.setMaximized(false);
+    titlebar.append(apiBadge);
     document.body.append(titlebar);
 
     // Search box: the widest it can be while centred on the window without covering YTM's logo or
@@ -1319,13 +1301,20 @@
       const icons = titlebar.querySelector('.tb-settings');
       const fit = () => {
         const logo = T.$('ytmusic-nav-bar ytmusic-logo')?.getBoundingClientRect();
-        const left = (logo?.width ? logo.right : 0) + 16;
+        let left = (logo?.width ? logo.right : 0) + 16;
+        // The control API badge sits right of the logo; the search box starts after it.
+        if (logo?.width) {
+          apiBadge.style.left = `${Math.round(logo.right + 10)}px`;
+          apiBadge.style.top = `${Math.round(logo.top + logo.height / 2 - 13)}px`;
+          if (!apiBadge.hidden) left = apiBadge.getBoundingClientRect().right + 16;
+        }
         const right = innerWidth - icons.getBoundingClientRect().left + 12;
         const room = Math.max(160, Math.floor(innerWidth - 2 * Math.max(left, right)));
         root.style.setProperty('--tk-search-room', `${room}px`);
       };
       addEventListener('resize', fit);
       new ResizeObserver(fit).observe(icons);
+      new ResizeObserver(fit).observe(apiBadge); // shown / hidden / renamed
       T.waitFor('ytmusic-nav-bar ytmusic-logo').then((logo) => {
         new ResizeObserver(fit).observe(logo);
         fit();

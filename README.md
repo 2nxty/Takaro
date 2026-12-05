@@ -32,7 +32,7 @@
 - [Synced lyrics](#synced-lyrics)
 - [Takaro Jam](#takaro-jam)
 - [Takaro links (tak://)](#takaro-links-tak)
-- [OBS overlay](#obs-overlay)
+- [Takaro for Stream](#takaro-for-stream)
 - [External control API](#external-control-api)
 - [Discord Rich Presence](#discord-rich-presence)
 - [Extensions](#extensions)
@@ -50,7 +50,7 @@
 
 ## What is Takaro?
 
-Takaro is a desktop player for **YouTube Music**: the official web player in a light native window, polished with a cleaner design, a cover-art backdrop, synced lyrics, built-in plugins, a tray icon and more. It can also share what you're listening to on Discord, in OBS or as a `tak://` link, and with [Takaro Jam](#takaro-jam) you can listen together with friends in a shared room.
+Takaro is a desktop player for **YouTube Music**: the official web player in a light native window, polished with a cleaner design, a cover-art backdrop, synced lyrics, built-in plugins, a tray icon and more. It can also share what you're listening to on Discord or as a `tak://` link, take song requests from your Twitch chat with [Takaro for Stream](#takaro-for-stream), and with [Takaro Jam](#takaro-jam) you can listen together with friends in a shared room.
 
 It is built with [Tauri 2](https://tauri.app) and uses the web engine your system already has — **WebView2** on Windows, **WebKit** on macOS and Linux — so there is no bundled Chromium. The whole app is about 5 MB.
 
@@ -64,7 +64,7 @@ It is built with [Tauri 2](https://tauri.app) and uses the web engine your syste
 - **Built-in plugins** — SponsorBlock, precise volume, playback speed, quality selector, resume last session and more, configurable from an in-app panel.
 - **Page scaling** — zoom the page from 80% to 120% (the title bar keeps its size).
 - **Takaro links** — `tak://` links open a song, playlist or channel straight in Takaro.
-- **OBS overlay** — a local "now playing" card for an OBS Browser Source.
+- **Takaro for Stream** — song requests from Twitch chat and an OBS overlay, in a separate app ([stream.takaro.im](https://stream.takaro.im)).
 - **Discord Rich Presence** — optional "Listening to" card with cover art, progress and buttons.
 - **Mini player** — a small, horizontal always-on-top window with the cover, the song, a progress line and the playback buttons (the button next to history in the title bar).
 - **Sleep timer** — in the player's ⋮ menu: pause after 15 min … 2 h, or at the end of the song, with a fade-out.
@@ -102,11 +102,11 @@ The Discord desktop app is only needed for Rich Presence.
 
 **Updates:** Takaro checks for new versions and, after asking, updates itself and restarts — the Windows `.exe`, the macOS app and the Linux AppImage. With the `.deb` it opens the download page instead (installing a package needs your password). Your login and settings stay.
 
-**Windows only, for now:** browser extensions (they need WebView2). Everything else — plugins, ad blocker, lyrics, `tak://` links, OBS overlay, Discord — works on all three.
+**Windows only, for now:** browser extensions (they need WebView2). Everything else — plugins, ad blocker, lyrics, `tak://` links, Discord — works on all three.
 
 ## Plugins
 
-Open the **Takaro settings** button (sliders icon) in the YouTube Music top bar, or **Settings** in the tray menu. The panel has three tabs: **Plugins**, **Extensions** and **General** (language, page scaling, OBS overlay, what the window's **X** does — quit or minimize to the tray —, updates and links). Changes are saved right away; when one needs a reload, a **Reload** bar appears at the bottom.
+Open the **Takaro settings** button (sliders icon) in the YouTube Music top bar, or **Settings** in the tray menu. The panel has three tabs: **Plugins**, **Extensions** and **General** (language, page scaling, External control, what the window's **X** does — quit or minimize to the tray —, updates and links). Changes are saved right away; when one needs a reload, a **Reload** bar appears at the bottom.
 
 | Plugin | What it does | Options |
 |---|---|---|
@@ -174,13 +174,13 @@ The **Listen on Takaro** button on the Discord card goes to `takaro.im/open/?v=<
 
 Use **⋮ → Copy Takaro link** on any song (the player, search results, playlists, albums, the queue) to copy its link. Right-clicking a song row opens the same menu.
 
-## OBS overlay
+## Takaro for Stream
 
-Turn on **Takaro settings → General → OBS overlay** and copy the address it shows (`http://127.0.0.1:13091/overlay` by default; the port and the progress bar colours can be changed there). In OBS add a **Browser Source** with that URL (about 480×140). It shows the cover, title, artist and progress of the current song, with the Takaro logo in the corner, on a transparent background. Other layouts: `?layout=compact` and `?layout=text`. The server only listens on your own computer, and the current song is also available as JSON at `/now-playing`.
+Song requests from your Twitch chat, played in Takaro, with an overlay for OBS: a separate app that works through Takaro's [External control API](#external-control-api). Viewers type `!sr` and a song name or link, and the song goes into Takaro's own queue without cutting your playlist. See [stream.takaro.im](https://stream.takaro.im). (Takaro's own OBS overlay was removed in 0.4.5; Takaro for Stream has one.)
 
 ## External control API
 
-For mods, scripts and stream tools on your own computer. Turn on **Takaro settings → General → External control** (off by default, and separate from the OBS overlay). It uses the same local server and port (`13091` by default) and listens only on `127.0.0.1`.
+For mods, scripts and stream tools on your own computer. Turn on **Takaro settings → General → External control** (off by default; the port, `13091` by default, can be changed there). The server listens only on `127.0.0.1`.
 
 **Send a command:**
 
@@ -201,11 +201,39 @@ Content-Type: application/json
 | `shuffle` | — | Shuffle on / off |
 | `repeat` | — | Repeat mode: off → all → one |
 
-Answers: `200 {"ok":true}`; `400` for an unknown action; `403` without the `X-Takaro-Control: 1` header or when the `Host` isn't `127.0.0.1:<port>` / `localhost:<port>`; `404` while External control is off; `503` if the player isn't ready.
+**The queue.** These actions take a `videoId` (11 characters, `A-Z a-z 0-9 _ -`) instead of a `value`. They work like YouTube Music's own "Add to queue" / "Play next", so the playlist that's playing isn't cut:
+
+| Action | Does |
+|---|---|
+| `queue` | Adds the song at the end of the queue |
+| `playNext` | Adds it right after the song playing |
+| `play` | Adds it right after the song playing and skips to it |
+| `remove` | Removes the next time the song comes up after the one playing |
+
+```
+POST /control   {"action": "playNext", "videoId": "djV11Xbc914"}
+→ 200 {"ok": true, "track": {"index": 1, "videoId": "djV11Xbc914", "title": "Take On Me", "artist": "a-ha", "album": "", "duration": 244, "thumbnail": "https://…"}}
+```
+
+`index` is the song's place in the queue (counted from 0). Errors come as JSON, `{"error": "…"}`: `400 bad videoId`, `404 video not found` (no such video) or `404 not in queue` (for `remove`), `503 player not ready`, `504 player did not answer`.
+
+**Search and read the queue** (same header and `Host` check):
+
+| Route | Returns |
+|---|---|
+| `GET /search?q=<text>&limit=5` | YouTube Music's song results (`limit` 1–20, default 5): `[{videoId, title, artist, album, duration, thumbnail}]` |
+| `GET /track?v=<videoId>` | One song: `{videoId, title, artist, album, duration, thumbnail}` (for requests by link) |
+| `GET /queue` | `{"items": [{videoId, title, artist, album, duration, thumbnail}, …], "current": <index playing>}` |
+
+`duration` is in seconds. The search runs in Takaro's YouTube Music page, with your account. Errors: `400 missing q`, `400 bad videoId`, `404 video not found`, `503`, `504`, as `{"error": "…"}`.
+
+**Takaro shows it.** While an app uses these routes (commands, search, queue), an "App connected" badge shows next to the logo, until a minute after its last request; clicking it opens the settings. An app can give its name with an `X-Takaro-Client: My app` header (40 characters at most), shown in the badge's tooltip.
+
+Answers to the playback actions: `200 {"ok":true}`; `400` for an unknown action; `403` without the `X-Takaro-Control: 1` header or when the `Host` isn't `127.0.0.1:<port>` / `localhost:<port>`; `404` while External control is off; `503` if the player isn't ready.
 
 The custom header is what keeps websites out: a browser can only send it after a CORS preflight, which Takaro never allows. The `Host` check blocks DNS rebinding.
 
-**Read the state:** `GET http://127.0.0.1:13091/now-playing` returns the current song (`track`: title, artist, album, artwork, position, duration, paused). While External control is on, it also has `controls` (the actions above) and `state`, for example `{"shuffle": true, "repeat": "ALL", "volume": 42, "muted": false}`.
+**Read the state:** `GET http://127.0.0.1:13091/now-playing` (no header needed) returns the current song (`track`: title, artist, album, artwork, position, duration, paused, videoId). While External control is on, it also has `controls` (all the actions above, queue ones included: an app can check for `"remove"` to know this version's API is there) and `state`, for example `{"shuffle": true, "repeat": "ALL", "volume": 42, "muted": false}`.
 
 Example (PowerShell):
 
@@ -327,7 +355,7 @@ Takaro/
 │  │  ├─ extensions.rs        # Browser extensions: store download, install, list, remove
 │  │  ├─ window.rs            # Frameless main window, title bar actions, page zoom
 │  │  ├─ links.rs             # tak:// protocol: registration + link → URL
-│  │  ├─ overlay.rs           # Local HTTP server for the OBS overlay (overlay.html)
+│  │  ├─ api.rs               # Local control API (External control): HTTP server on 127.0.0.1
 │  │  ├─ updater.rs           # Checks GitHub releases and replaces the exe
 │  │  ├─ taskbar.rs           # Windows taskbar buttons
 │  │  ├─ toast.rs             # Song notification card (ui/toast.html)

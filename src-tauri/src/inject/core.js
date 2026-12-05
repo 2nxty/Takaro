@@ -43,28 +43,15 @@
   T.getLanguagePref = () => stored.__takaro?.language || 'auto';
   T.closeToTray = () => stored.__takaro?.closeToTray ?? true; // default: X hides to the tray
   T.zoom = () => Math.min(1.2, Math.max(0.8, Number(stored.__takaro?.zoom) || 1)); // page scaling
-  T.overlayEnabled = () => !!stored.__takaro?.overlay;
   /** Song notification while minimized / in the tray (on by default). */
   T.songToast = () => stored.__takaro?.songToast !== false;
-  // OBS overlay settings, as passed to the `set_overlay` command.
-  T.OVERLAY_DEFAULTS = { port: 13091, from: '#ff3040', to: '#781ec8' };
-  /** External control (mods, scripts): POST /control on the same local server. Off by default. */
+  /** External control (apps and scripts on this computer, e.g. Takaro for Stream): the local API. Off by default. */
+  T.CONTROL_PORT = 13091;
   T.controlEnabled = () => !!stored.__takaro?.control;
-  T.overlayArgs = (enabled = T.overlayEnabled()) => {
-    const o = stored.__takaro || {};
-    return {
-      enabled,
-      control: T.controlEnabled(),
-      port: Number(o.overlayPort) || T.OVERLAY_DEFAULTS.port,
-      from: o.overlayFrom || T.OVERLAY_DEFAULTS.from,
-      to: o.overlayTo || T.OVERLAY_DEFAULTS.to,
-    };
-  };
-  /** OBS overlay style (the page's ?layout=): card, compact or text. */
-  T.overlayLayout = () => {
-    const l = stored.__takaro?.overlayLayout;
-    return ['card', 'compact', 'text'].includes(l) ? l : 'card';
-  };
+  // The port is still saved as `overlayPort` (from when the API shared the OBS overlay's server).
+  T.controlPort = () => Number(stored.__takaro?.overlayPort) || T.CONTROL_PORT;
+  /** As passed to the `set_control` command. */
+  T.controlArgs = (enabled = T.controlEnabled()) => ({ enabled, port: T.controlPort() });
   let langCache = null;
   T.lang = () => {
     if (langCache) return langCache;
@@ -281,6 +268,130 @@
       volume: api.getVolume?.() ?? null,
       muted: !!api.isMuted?.(),
     });
+
+    // ── The control API's queue and search (asked by overlay.rs through T.bridge) ──
+    // Everything goes through YouTube Music's own page (the user's session): its search, its queue
+    // ("Add to queue" / "Play next", the same calls YTM's menu makes), so a request never cuts the
+    // playlist that's playing.
+    {
+      const ID = /^[A-Za-z0-9_-]{11}$/;
+      const text = (t) => (t?.runs || []).map((r) => r.text).join('') || t?.simpleText || '';
+      const secs = (s) => (s || '').split(':').reduce((a, n) => a * 60 + (Number(n) || 0), 0);
+      const bigThumb = (thumbs) => {
+        const url = (thumbs || []).reduce((a, b) => ((b.width || 0) >= (a?.width || 0) ? b : a), null)?.url || '';
+        return url.replace(/=w\d+-h\d+/, '=w544-h544');
+      };
+      const net = () => {
+        const nm = T.$('ytmusic-app')?.networkManager;
+        if (!nm?.fetch) throw new Error('player not ready');
+        return nm;
+      };
+      const queueEl = () => document.querySelector('#queue');
+      const store = () => queueEl()?.queue?.store?.store;
+      // A queue item: { playlistPanelVideoRenderer } or a wrapper (video + song version); the
+      // primary one is what plays.
+      const video = (item) => item?.playlistPanelVideoRenderer ||
+        item?.playlistPanelVideoWrapperRenderer?.primaryRenderer?.playlistPanelVideoRenderer || null;
+      const fromVideo = (v) => v && {
+        videoId: v.videoId,
+        title: text(v.title),
+        artist: text(v.shortBylineText) || text(v.longBylineText).split(' • ')[0],
+        album: (v.longBylineText?.runs || []).find((r) => r.navigationEndpoint?.browseEndpoint?.browseEndpointContextSupportedConfigs
+          ?.browseEndpointContextMusicConfig?.pageType === 'MUSIC_PAGE_TYPE_ALBUM')?.text || '',
+        duration: secs(text(v.lengthText)),
+        thumbnail: bigThumb(v.thumbnail?.thumbnails),
+      };
+      // YTM's own queue entries for these songs (also what "track" reads).
+      const queueItems = async (videoId) => {
+        // YTM rejects an id that doesn't exist (an error object, not an Error).
+        const r = await net().fetch('/music/get_queue', { videoIds: [videoId] }).catch(() => null);
+        return (r?.queueDatas || []).map((d) => d.content).filter((c) => video(c)?.videoId);
+      };
+      const add = async (videoId, next) => {
+        const items = await queueItems(videoId);
+        if (!items.length) throw new Error('video not found');
+        const s = store()?.getState()?.queue;
+        if (!s) throw new Error('player not ready');
+        const playing = s.items.length > 0;
+        const index = next && playing ? Math.max(0, s.selectedItemIndex) + 1 : s.items.length;
+        queueEl().dispatch({ type: 'ADD_ITEMS', payload: { nextQueueItemId: s.nextQueueItemId, index, items, shuffleEnabled: false, shouldAssignIds: true } });
+        return { index, ...fromVideo(video(items[0])) };
+      };
+      const ops = {
+        async search({ q, limit }) {
+          const query = String(q || '').trim().slice(0, 200);
+          if (!query) throw new Error('missing q');
+          const max = Math.max(1, Math.min(20, Number(limit) || 5));
+          // params: the "Songs" filter.
+          const r = await net().fetch('/search', { query, params: 'EgWKAQIIAWoMEA4QChADEAQQCRAF' });
+          const sections = r?.contents?.tabbedSearchResultsRenderer?.tabs?.[0]?.tabRenderer?.content?.sectionListRenderer?.contents || [];
+          const rows = sections.flatMap((s) => s.musicShelfRenderer?.contents || []);
+          const out = [];
+          for (const row of rows) {
+            const it = row.musicResponsiveListItemRenderer;
+            const col = (i) => it?.flexColumns?.[i]?.musicResponsiveListItemFlexColumnRenderer?.text?.runs || [];
+            const videoId = it?.playlistItemData?.videoId || col(0)[0]?.navigationEndpoint?.watchEndpoint?.videoId;
+            if (!ID.test(videoId || '')) continue;
+            const info = col(1);
+            const pageOf = (r) => r.navigationEndpoint?.browseEndpoint?.browseEndpointContextSupportedConfigs?.browseEndpointContextMusicConfig?.pageType;
+            const parts = info.map((r) => r.text).join('').split(' • ');
+            out.push({
+              videoId,
+              title: col(0).map((r) => r.text).join(''),
+              artist: info.filter((r) => pageOf(r) === 'MUSIC_PAGE_TYPE_ARTIST').map((r) => r.text).join(', ') || parts[0] || '',
+              album: info.find((r) => pageOf(r) === 'MUSIC_PAGE_TYPE_ALBUM')?.text || '',
+              duration: secs(parts.find((p) => /^\d+(:\d+)+$/.test(p.trim()))?.trim()),
+              thumbnail: bigThumb(it.thumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails),
+            });
+            if (out.length >= max) break;
+          }
+          return out;
+        },
+        async track({ v }) {
+          if (!ID.test(v || '')) throw new Error('bad videoId');
+          const items = await queueItems(v);
+          if (!items.length) throw new Error('video not found');
+          return fromVideo(video(items[0]));
+        },
+        async queue() {
+          const s = store()?.getState()?.queue;
+          if (!s) throw new Error('player not ready');
+          return { items: s.items.map((i) => fromVideo(video(i))).filter(Boolean), current: s.selectedItemIndex ?? -1 };
+        },
+        enqueue: ({ videoId }) => add(videoId, false),
+        playNext: ({ videoId }) => add(videoId, true),
+        // The next time this song comes up after the one playing (a request taken back).
+        async remove({ videoId }) {
+          if (!ID.test(videoId || '')) throw new Error('bad videoId');
+          const s = store()?.getState()?.queue;
+          if (!s) throw new Error('player not ready');
+          const ids = (item) => [video(item)?.videoId,
+            item?.playlistPanelVideoWrapperRenderer?.counterpart?.[0]?.counterpartRenderer?.playlistPanelVideoRenderer?.videoId];
+          const from = Math.max(0, s.selectedItemIndex) + 1;
+          const index = s.items.findIndex((item, i) => i >= from && ids(item).includes(videoId));
+          if (index < 0) throw new Error('not in queue');
+          const track = fromVideo(video(s.items[index]));
+          store().dispatch({ type: 'REMOVE_ITEM', payload: index });
+          return { index, ...track };
+        },
+        async play({ videoId }) {
+          const r = await add(videoId, true);
+          if (store()?.getState()?.queue?.items?.length > 1) T.control.next();
+          return r;
+        },
+      };
+      /** From overlay.rs: runs one op and sends the answer back (control_reply). */
+      T.bridge = async (id, op, args) => {
+        let reply;
+        try {
+          if (!Object.hasOwn(ops, op)) throw new Error('unknown op');
+          reply = { ok: true, data: await ops[op](args || {}) };
+        } catch (e) {
+          reply = { ok: false, error: String(e?.message || e) };
+        }
+        T.invoke('control_reply', { id, reply }).catch(() => {});
+      };
+    }
 
     // "⋮" menu hooks: plugins add their own rows, to the player bar's menu only (onPlayerMenu) or to
     // every song's menu (onTrackMenu: song rows, search results, the queue, the player bar). One

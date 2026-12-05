@@ -10,7 +10,7 @@ mod extensions;
 mod lastfm;
 mod links;
 mod mini;
-mod overlay;
+mod api;
 mod toast;
 #[cfg(windows)]
 mod taskbar;
@@ -278,7 +278,7 @@ fn track_update(track: Track, presence: State<Presence>, tray: State<tray::Tray>
         format!("{} — {}", track.title.trim(), track.artist.trim())
     };
     tray.set_track(Some(now), !track.paused);
-    overlay::set(Some(overlay::NowPlaying {
+    api::set(Some(api::NowPlaying {
         title: track.title.clone(),
         artist: track.artist.clone(),
         album: track.album.clone(),
@@ -286,6 +286,7 @@ fn track_update(track: Track, presence: State<Presence>, tray: State<tray::Tray>
         position: track.position,
         duration: track.duration,
         paused: track.paused,
+        video_id: track.video_id.clone(),
         at_ms: 0,
     }));
     let _ = presence.0.send(discord::Cmd::Set(build_activity(&track)));
@@ -294,14 +295,14 @@ fn track_update(track: Track, presence: State<Presence>, tray: State<tray::Tray>
 #[tauri::command]
 fn playback_stopped(presence: State<Presence>, tray: State<tray::Tray>) {
     tray.set_track(None, false);
-    overlay::set(None);
+    api::set(None);
     let _ = presence.0.send(discord::Cmd::Clear);
 }
 
 /// Opens one of Takaro's own links in the default browser.
 #[tauri::command]
 fn open_external(url: String) -> Result<(), String> {
-    const ALLOWED: [&str; 2] = ["https://takaro.im", "https://github.com/2nxty/Takaro"];
+    const ALLOWED: [&str; 3] = ["https://takaro.im", "https://stream.takaro.im", "https://github.com/2nxty/Takaro"];
     if !ALLOWED.iter().any(|a| url == *a || url.starts_with(&format!("{a}/"))) {
         return Err("link not allowed".into());
     }
@@ -351,8 +352,9 @@ fn main() {
             lastfm::lastfm_disconnect,
             lastfm::lastfm_track,
             jam_take_invite,
-            overlay::set_overlay,
-            overlay::player_state,
+            api::set_control,
+            api::control_reply,
+            api::player_state,
             set_taskbar_labels,
             toast::song_toast,
             toast::toast_action,
@@ -385,7 +387,7 @@ fn main() {
                 adblock::init_script(app.handle())
             );
             window::create(app, &inject, links::from_args(std::env::args()))?;
-            overlay::init(app.handle().clone());
+            api::init(app.handle().clone());
             // Previous / play-pause / next under the window's preview, and the progress on its button.
             #[cfg(windows)]
             taskbar::init(app.handle());

@@ -24,7 +24,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     CreateIcon, GetSystemMetrics, RegisterWindowMessageW, HICON, SM_CXSMICON, WM_COMMAND,
 };
 
-use crate::{overlay, window};
+use crate::{api, window};
 
 const PREVIOUS: u32 = 1;
 const TOGGLE: u32 = 2;
@@ -140,7 +140,7 @@ fn tick() {
                 return; // no taskbar button yet (hidden in the tray, still starting)
             }
         }
-        let playing = overlay::is_playing();
+        let playing = api::is_playing();
         if playing != tb.showing_pause || tb.labels_dirty {
             tb.showing_pause = playing;
             tb.labels_dirty = false;

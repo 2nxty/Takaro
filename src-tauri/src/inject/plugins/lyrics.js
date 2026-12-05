@@ -177,6 +177,7 @@
       let host = null;
       let lineEls = [];
       let activeIndex = -1;
+      let firstCentered = false;
       let userScrolledAt = 0;
 
       const trackInfo = () => {
@@ -216,6 +217,7 @@
         body.append(host);
         body.classList.add('tk-lyrics-on');
         activeIndex = -1;
+        firstCentered = false;
         tick();
       };
 
@@ -227,6 +229,12 @@
         for (let k = 0; k < result.lines.length; k++) {
           if (result.lines[k].t <= t) i = k;
           else break;
+        }
+        // Before the first line is sung, it already waits in the middle (not at the top) — once the
+        // lyrics are on screen (they may load while the tab is closed).
+        if (i < 0 && !firstCentered && host.offsetParent) {
+          firstCentered = true;
+          lineEls.find((el) => el.classList.contains('tk-ly-line'))?.scrollIntoView({ block: 'center', behavior: 'instant' });
         }
         if (i === activeIndex) {
           if (!running) fill(); // the player page was reopened, or playback resumed

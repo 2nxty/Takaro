@@ -38,8 +38,17 @@
     },
     "control": {
       "title": "Controle externo",
-      "desc": "Permite que mods e scripts neste computador controlem o player (tocar, pular, avançar, volume…).",
-      "hint": "Os comandos vão para {url} (POST, só deste computador). Veja a API no README."
+      "desc": "Permite que apps e scripts neste computador controlem o player e a fila (tocar, pular, buscar, adicionar músicas…), como o Takaro for Stream.",
+      "hint": "A API fica em {url} (só deste computador). Veja as rotas no README.",
+      "someApp": "Um app",
+      "badge": "App conectado",
+      "badgeTitle": "{app} está usando a API de controle do Takaro. Clique para abrir as configurações",
+      "port": "Porta",
+      "error": "Não foi possível iniciar a API: {error}"
+    },
+    "stream": {
+      "desc": "Pedidos de música pelo chat da Twitch e overlay para o OBS, num app separado que usa o Controle externo.",
+      "open": "Conhecer"
     },
     "np": {
       "more": "Mais",
@@ -51,23 +60,6 @@
     "toast": {
       "title": "Notificação de música",
       "desc": "Mostra a música nova no canto da tela quando o Takaro está minimizado ou na bandeja."
-    },
-    "overlay": {
-      "title": "Overlay para OBS",
-      "desc": "Card de “tocando agora” para usar como Browser Source no OBS.",
-      "copy": "Copiar",
-      "copied": "Copiado!",
-      "hint": "No OBS: Adicionar → Navegador (Browser Source) → cole o endereço (card cerca de 480×140, compacto 480×100).",
-      "error": "Não foi possível iniciar o overlay: {error}",
-      "port": "Porta",
-      "gradient": "Barra de progresso",
-      "reset": "Restaurar",
-      "style": "Estilo",
-      "styles": {
-        "card": "Card",
-        "compact": "Compacto",
-        "text": "Só texto"
-      }
     }
   },
   "tray": {

@@ -46,7 +46,9 @@
 
     /* ── Panel hidden: only the cover, in the middle ── */
     html.tk-np.tk-np-solo ytmusic-player-page #side-panel { display: none !important; }
-    html.tk-np.tk-np-solo ytmusic-player-page #main-panel { flex: 1 1 auto !important; max-width: none !important; margin: 0 !important; }
+    html.tk-np.tk-np-solo ytmusic-player-page #main-panel { flex: 1 1 auto !important; max-width: none !important; margin: 0 !important;
+      /* on the same vertical line as the play button, not the middle of the page beside the nav rail */
+      transform: translateX(var(--tk-np-shift, 0px)); }
 
     /* ── Up next, compact ── */
     /* Standard scrollbar properties would switch the ::-webkit-scrollbar rules off (YTM sets them). */
@@ -82,7 +84,9 @@
     /* Steering chips: one row that scrolls sideways, no scrollbar, fading out on the right. */
     html.tk-np ytmusic-player-page #steering-chips { padding: 6px 0 4px !important; }
     html.tk-np ytmusic-player-page #steering-chips #chips { flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none;
-      padding: 0 4px !important; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+      padding: 0 4px !important;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--tk-fl, 0px), #000 calc(100% - var(--tk-fr, 0px)), transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 var(--tk-fl, 0px), #000 calc(100% - var(--tk-fr, 0px)), transparent); }
     html.tk-np ytmusic-player-page #steering-chips ::-webkit-scrollbar { display: none; height: 0; }
     html.tk-np ytmusic-player-page #steering-chips ytmusic-chip-cloud-chip-renderer { margin: 0 6px 0 0 !important; flex: none; }
     html.tk-np ytmusic-player-page #steering-chips ytmusic-chip-cloud-chip-renderer a { height: 28px !important; padding: 0 12px !important; font-size: 12.5px !important; }
@@ -101,7 +105,8 @@
     #tk-np-menu button.on { color: #fff; background: rgba(255,255,255,.14); }
 
     /* ── Lyrics, big: the line being sung lit (filling as it's sung), the others dim and blurred ── */
-    html.tk-np #tk-lyrics { padding: 28vh 4px 42vh; }
+    /* Room above and below so the first and last lines can sit in the middle of the panel. */
+    html.tk-np ytmusic-player-page #tab-renderer > #tk-lyrics { padding: 50vh 4px 50vh !important; }
     html.tk-np #tk-lyrics .tk-ly-line { font-size: 30px; font-weight: 700; line-height: 1.3; padding: 10px 12px; margin: 0;
       color: rgba(255,255,255,.34); filter: blur(1.6px); background: none;
       transition: color .3s, filter .35s, opacity .3s; }
@@ -117,6 +122,10 @@
       -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 88%, transparent);
       mask-image: linear-gradient(transparent, #000 10%, #000 88%, transparent); }
     html.tk-np ytmusic-player-page .tk-lyrics-on::-webkit-scrollbar { display: none; }
+    /* "Up next": the list fades out at the top and bottom while there is more to scroll, instead of a hard cut. */
+    html.tk-np ytmusic-player-page #tab-renderer:not(.tk-lyrics-on) {
+      -webkit-mask-image: linear-gradient(transparent, #000 var(--tk-ft, 0px), #000 calc(100% - var(--tk-fb, 0px)), transparent);
+      mask-image: linear-gradient(transparent, #000 var(--tk-ft, 0px), #000 calc(100% - var(--tk-fb, 0px)), transparent); }
     html.tk-np #tk-lyrics.plain .tk-ly-line { filter: none; font-size: 22px; font-weight: 600; color: rgba(255,255,255,.85); }
     html.tk-np #tk-lyrics .tk-ly-source { margin-top: 32px; }
 
@@ -143,6 +152,7 @@
   let cfgRef = null;
   let leaveImmersive = () => {};
   let applySolo = () => {};
+  let wasSolo = null;
 
   const start = () => {
     if (started) return;
@@ -187,6 +197,10 @@
       panelBtn.title = T.t(key);
       panelBtn.setAttribute('aria-label', T.t(key));
       panelBtn.classList.toggle('on', on);
+      // YTM sizes the cover on window resize only: without this the cover stays at the old size
+      // (or at 0) after the side panel comes back.
+      if (wasSolo !== null && wasSolo !== on) requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+      wasSolo = on;
     };
     applySolo();
 
@@ -278,8 +292,21 @@
     // The side panel starts at the cover's top and ends at the artist line's bottom; the buttons sit
     // just above it (in the page's top padding when the cover is that high).
     let last = '';
+    let shift = 0;
+    // Solo: how far the cover must move sideways so its centre lines up with the play button.
+    const centre = (content) => {
+      const main = T.$('ytmusic-player-page #main-panel');
+      const play = T.$('ytmusic-player-bar #play-pause-button');
+      let next = 0;
+      if (document.documentElement.classList.contains('tk-np-solo') && main && play?.offsetWidth) {
+        const m = main.getBoundingClientRect(), p = play.getBoundingClientRect();
+        next = Math.round((p.left + p.width / 2) - (m.left - shift + m.width / 2));
+      }
+      if (next !== shift) { shift = next; content.style.setProperty('--tk-np-shift', `${next}px`); }
+    };
     const align = () => {
       const content = T.$('ytmusic-player-page .content');
+      if (enabled && content) centre(content);
       const side = T.$('ytmusic-player-page #side-panel');
       const cover = T.$('ytmusic-player-page ytmusic-player#player');
       if (!enabled || !content || !side || !cover || !info.isConnected) return;
@@ -291,6 +318,7 @@
       if (!(bottom > coverTop) || cover.offsetHeight < 50) return;
       const bar = 32 + 8; // the buttons' height and the gap under them
       const top = Math.max(coverTop, 2 + bar);
+      if (top - top0 > c.height) return; // measured mid-layout: wait for the next pass
       const next = `${Math.round(top - top0)}|${Math.round(Math.max(200, bottom - top))}|${Math.round(top - bar)}`;
       if (next === last) return;
       last = next;
@@ -309,6 +337,30 @@
     document.addEventListener('takaro:dataloaded', realign);
     window.addEventListener('resize', realign);
 
+    // ── Soft edges on the queue list and the chips row, only on the side that has more to scroll ──
+    const fade = (el, before, after, pos, max) => {
+      el.style.setProperty(before, `${Math.min(36, Math.max(0, pos))}px`);
+      el.style.setProperty(after, `${Math.min(36, Math.max(0, max - pos))}px`);
+    };
+    const edges = () => {
+      const list = T.$('ytmusic-player-page #tab-renderer');
+      if (list) fade(list, '--tk-ft', '--tk-fb', list.scrollTop, list.scrollHeight - list.clientHeight);
+      const chips = T.$('ytmusic-player-page #steering-chips #chips');
+      if (chips) fade(chips, '--tk-fl', '--tk-fr', chips.scrollLeft, chips.scrollWidth - chips.clientWidth);
+    };
+    document.addEventListener('scroll', (e) => {
+      if (e.target instanceof Element && e.target.matches('ytmusic-player-page #tab-renderer, ytmusic-player-page #steering-chips #chips')) edges();
+    }, true);
+    // The chips only scroll sideways: let the mouse wheel do that over them.
+    document.addEventListener('wheel', (e) => {
+      const chips = enabled && e.target instanceof Element && e.target.closest('ytmusic-player-page #steering-chips #chips');
+      if (!chips || chips.scrollWidth <= chips.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const max = chips.scrollWidth - chips.clientWidth;
+      if ((e.deltaY < 0 && chips.scrollLeft <= 0) || (e.deltaY > 0 && chips.scrollLeft >= max - 1)) return; // at the end: scroll the list
+      e.preventDefault();
+      chips.scrollLeft += e.deltaY;
+    }, { passive: false, capture: true });
+
     // ── Keep everything in step with YouTube Music ──
     let queued = false;
     const sync = () => {
@@ -320,6 +372,7 @@
         refreshBar();
         updateInfo();
         align();
+        edges();
       });
     };
     T.waitFor('ytmusic-player-page').then((page) =>

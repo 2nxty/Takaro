@@ -3,208 +3,315 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Takaro — a tiny YouTube Music player for Windows, macOS and Linux</title>
-  <meta name="description" content="A fast, lightweight YouTube Music player for Windows, macOS and Linux. No Electron, about 5 MB.">
+  <title>Takaro — YouTube Music Desktop App for Windows, macOS, Linux</title>
+  <meta name="description" content="Free, open-source YouTube Music desktop app for Windows, macOS and Linux. About 5 MB, with synced lyrics, ad blocking and Discord Rich Presence.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="application-name" content="Takaro">
   <meta name="theme-color" content="#0a0a0a">
-  <meta property="og:title" content="Takaro">
-  <meta property="og:description" content="A tiny YouTube Music player for Windows, macOS and Linux. No Electron, about 5 MB.">
+  <link rel="canonical" href="https://takaro.im/">
+  <link rel="alternate" hreflang="en" href="https://takaro.im/">
+  <link rel="alternate" hreflang="pt-BR" href="https://takaro.im/?lang=pt-BR">
+  <link rel="alternate" hreflang="es" href="https://takaro.im/?lang=es">
+  <link rel="alternate" hreflang="x-default" href="https://takaro.im/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Takaro">
+  <meta property="og:title" content="Takaro — YouTube Music on your desktop">
+  <meta property="og:description" content="Free, open-source YouTube Music desktop app for Windows, macOS and Linux. About 5 MB, with synced lyrics, ad blocking and Discord Rich Presence.">
   <meta property="og:url" content="https://takaro.im/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="pt_BR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:image" content="https://takaro.im/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Takaro: YouTube Music on your desktop">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Takaro — YouTube Music on your desktop">
+  <meta name="twitter:description" content="Free, open-source YouTube Music desktop app for Windows, macOS and Linux. About 5 MB, with synced lyrics, ad blocking and Discord Rich Presence.">
+  <meta name="twitter:image" content="https://takaro.im/og.jpg">
+  <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Takaro",
+    "alternateName": "Takaro YouTube Music player",
+    "description": "Free, open-source YouTube Music desktop app for Windows, macOS and Linux. About 5 MB, with synced lyrics, ad blocking and Discord Rich Presence.",
+    "url": "https://takaro.im/",
+    "image": "https://takaro.im/screenshot.jpg",
+    "screenshot": "https://takaro.im/screenshot.jpg",
+    "applicationCategory": "MultimediaApplication",
+    "applicationSubCategory": "Music player",
+    "operatingSystem": "Windows 10, Windows 11, macOS 11+, Linux",
+    "downloadUrl": "https://github.com/2nxty/Takaro/releases/latest",
+    "fileSize": "5MB",
+    "license": "https://opensource.org/licenses/MIT",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "YouTube Music desktop app",
+      "Synced lyrics",
+      "Built-in ad blocker",
+      "Discord Rich Presence",
+      "Jam: listen together in sync",
+      "Mini player",
+      "Last.fm scrobbling",
+      "SponsorBlock",
+      "Sleep timer",
+      "Browser extensions (Windows)"
+    ],
+    "sameAs": [
+      "https://github.com/2nxty/Takaro"
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Takaro",
+    "url": "https://takaro.im/",
+    "inLanguage": [
+      "en",
+      "pt-BR",
+      "es"
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is Takaro an official YouTube or Discord app?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Takaro is an independent open-source project and is not affiliated with Google, YouTube or Discord."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need Discord?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Discord is only used to show the song on your profile, and it connects by itself when Discord is open."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where is my data stored?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Your login and settings stay on your computer, and Takaro collects nothing. Only Jam uses a server, and only while you're in a room: it shares the song and the name you picked, never your account."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it work on macOS or Linux?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Takaro runs on Windows, macOS and Linux. Browser extensions only work on Windows; the ad blocker works on all three."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I add a translation?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Copy a translation file, translate the text and send it on GitHub. The README shows where the files are."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does Jam work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Each person plays the song in their own Takaro, with their own account. The room just keeps everyone on the same song, at the same moment. Anyone with the code or link can join while the room is open."
+        }
+      }
+    ]
+  }
+]
+  </script>
   <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="preload" as="image" href="screenshot.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="screenshot.jpg" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=0.4.5k">
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="nav.skip">Skip to content</a>
 
-  <div class="announce">
-    <span data-i18n="announce.text">Takaro is open source under the MIT license.</span>
-    <a href="https://github.com/2nxty/Takaro" data-i18n="announce.link">Star it on GitHub</a>
-  </div>
-
   <header class="nav-wrap">
-    <nav class="nav" aria-label="Main">
+    <nav class="nav container" aria-label="Main">
       <a class="brand" href="#top" aria-label="Takaro">
         <img src="icon.svg" alt="" width="28" height="28">
         <span>Takaro</span>
       </a>
       <div class="nav-links">
         <a href="#features" data-i18n="nav.features">Features</a>
+        <a href="#now-playing" data-i18n="nav.nowPlaying">Now playing</a>
+        <a href="#jam" data-i18n="nav.jam">Jam</a>
         <a href="#plugins" data-i18n="nav.plugins">Plugins</a>
-        <a href="#extensions" data-i18n="nav.extensions">Extensions</a>
         <a href="#faq" data-i18n="nav.faq">FAQ</a>
-        <a href="https://github.com/2nxty/Takaro">GitHub</a>
+        <a href="https://stream.takaro.im">Stream</a>
       </div>
       <div class="nav-actions">
-        <label class="lang">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.9 8ZM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96ZM4.26 14a8.2 8.2 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26Zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A8 8 0 0 1 5.08 16Zm2.95-8H5.08a8 8 0 0 1 4.33-3.56A15.7 15.7 0 0 0 8.03 8ZM12 19.96A14.1 14.1 0 0 1 10.09 16h3.82A14.1 14.1 0 0 1 12 19.96ZM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4Zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56ZM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.2 8.2 0 0 1 0 4h-3.38Z"/></svg>
-          <select id="lang" data-i18n-attr="aria-label:nav.language" aria-label="Language">
-            <option value="en">English</option>
-            <option value="pt-BR">Português (Brasil)</option>
-            <option value="es">Español</option>
-          </select>
-        </label>
+        <div class="lang">
+          <button class="lang-btn" id="lang" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-attr="aria-label:nav.language" aria-label="Language">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.9 8ZM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96ZM4.26 14a8.2 8.2 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26Zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A8 8 0 0 1 5.08 16Zm2.95-8H5.08a8 8 0 0 1 4.33-3.56A15.7 15.7 0 0 0 8.03 8ZM12 19.96A14.1 14.1 0 0 1 10.09 16h3.82A14.1 14.1 0 0 1 12 19.96ZM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4Zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56ZM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.2 8.2 0 0 1 0 4h-3.38Z"/></svg>
+            <span class="lang-name">EN</span>
+            <svg class="caret" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 10l5 5 5-5z"/></svg>
+          </button>
+          <div class="lang-menu" role="menu" hidden></div>
+        </div>
+        <a class="gh" href="https://github.com/2nxty/Takaro" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
         <a class="btn btn-primary btn-sm" href="#download" data-i18n="nav.cta">Download</a>
       </div>
     </nav>
   </header>
 
   <main id="main">
-    <section class="hero container" id="top">
-      <div class="hero-copy">
+    <!-- ── Hero ── -->
+    <section class="hero" id="top">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <a class="pill" href="https://github.com/2nxty/Takaro/releases/latest">
+          <span class="pill-dot"></span><span data-i18n="hero.badge">Free and open source</span>
+          <span class="pill-sep"></span><span class="pill-link" data-i18n="hero.badgeLink">What's new →</span>
+        </a>
         <h1 data-i18n="hero.title">YouTube Music on your desktop.</h1>
         <p class="lead" data-i18n="hero.subtitle">A fast, lightweight player for the real YouTube Music. Simple, clean and made for your desktop.</p>
         <div class="actions">
           <div class="dl" data-dl data-dl-label="hero.download">
-            <a class="btn btn-primary dl-main" href="https://github.com/2nxty/Takaro/releases/latest/download/Takaro.exe">
+            <a class="btn btn-primary btn-lg dl-main" href="https://github.com/2nxty/Takaro/releases/latest/download/Takaro-Setup.exe">
               <span class="dl-icon" aria-hidden="true"></span><span class="dl-label">Download for Windows</span>
             </a>
-            <button class="btn btn-primary dl-toggle" type="button" aria-haspopup="menu" aria-expanded="false"
+            <button class="btn btn-primary btn-lg dl-toggle" type="button" aria-haspopup="menu" aria-expanded="false"
               aria-label="Other downloads" title="Other downloads" data-i18n-attr="aria-label:hero.other;title:hero.other">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 10l5 5 5-5z"/></svg>
             </button>
             <div class="dl-menu" role="menu" hidden></div>
           </div>
-          <a class="btn btn-secondary" href="https://github.com/2nxty/Takaro" data-i18n="hero.github">View on GitHub</a>
+          <a class="btn btn-ghost btn-lg" href="https://github.com/2nxty/Takaro" data-i18n="hero.github">View on GitHub</a>
         </div>
-        <ul class="meta">
-          <li data-i18n="hero.meta1">~5 MB portable .exe</li>
-          <li data-i18n="hero.meta2">No Electron</li>
-          <li data-i18n="hero.meta3">Free &amp; open source</li>
-        </ul>
-      </div>
+        <p class="hero-meta">
+          <span data-i18n="hero.meta1">~5 MB · Windows, macOS, Linux</span> ·
+          <span data-i18n="hero.meta2">Light and fast</span> ·
+          <span data-i18n="hero.meta3">Free &amp; open source</span>
+        </p>
 
-      <div class="hero-art" aria-hidden="true">
-        <svg class="lattice" viewBox="0 0 400 400">
-          <defs>
-            <linearGradient id="spec" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#ff3040"/>
-              <stop offset=".45" stop-color="#fafafa"/>
-              <stop offset=".55" stop-color="#fafafa"/>
-              <stop offset="1" stop-color="#781ec8"/>
-            </linearGradient>
-            <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
-          </defs>
-          <g class="spin-a">
-            <rect x="70" y="70" width="260" height="260" rx="20" class="ln blur" transform="rotate(12 200 200)"/>
-            <rect x="70" y="70" width="260" height="260" rx="20" class="ln" transform="rotate(12 200 200)"/>
-          </g>
-          <g class="spin-b">
-            <rect x="95" y="95" width="210" height="210" rx="18" class="ln spec" transform="rotate(-18 200 200)"/>
-            <rect x="95" y="95" width="210" height="210" rx="18" class="ln spec blur" transform="rotate(-18 200 200)"/>
-          </g>
-          <rect x="45" y="45" width="310" height="310" rx="20" class="ln faint" transform="rotate(32 200 200)"/>
-          <rect x="125" y="125" width="150" height="150" rx="14" class="ln faint" transform="rotate(45 200 200)"/>
-        </svg>
-        <img class="hero-icon" src="icon.svg" alt="" width="132" height="132">
+        <figure class="window reveal">
+          <img class="shot" src="screenshot.jpg" width="1280" height="820" decoding="async"
+            alt="Takaro playing a song: the cover on the left with the song under it, the queue on the right and the player bar at the bottom"
+            data-i18n-attr="alt:shot.alt">
+        </figure>
       </div>
     </section>
 
-    <section class="container section" id="features" aria-labelledby="features-title">
-      <h2 id="features-title" data-i18n="features.title">Small app, everything you need</h2>
-      <p class="section-lead" data-i18n="features.subtitle">The full YouTube Music you already use, without a heavy browser runtime on top.</p>
+    <!-- ── Numbers ── -->
+    <section class="container stats" aria-label="Takaro in numbers">
+      <div class="stat"><b>~5<small>MB</small></b><span data-i18n="stats.size">download</span></div>
+      <div class="stat"><b>0</b><span data-i18n="stats.electron">ads, with the built-in blocker</span></div>
+      <div class="stat"><b>3</b><span data-i18n="stats.systems">systems: Windows, macOS, Linux</span></div>
+      <div class="stat"><b>16</b><span data-i18n="stats.plugins">plugins built in</span></div>
+    </section>
 
-      <div class="mosaic">
-        <article class="card card-wide">
+    <!-- ── Features ── -->
+    <section class="section container" id="features" aria-labelledby="features-title">
+      <p class="eyebrow" data-i18n="features.eyebrow">Features</p>
+      <h2 id="features-title" data-i18n="features.title">Small app, everything you need</h2>
+      <p class="section-lead" data-i18n="features.subtitle">Everything from YouTube Music you already use, in a small app that opens fast.</p>
+
+      <div class="grid">
+        <article class="card reveal">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm0 16H3V5h18v14ZM8 15l2.5 3 3.5-4.5 4.5 6H5l3-4.5Z"/></svg></span>
           <h3 data-i18n="features.player.title">A player that feels native</h3>
-          <p data-i18n="features.player.text">The cover art of the current song fills the window behind the player, with an optional frosted-glass blur, a gradient progress bar, cleaner menus and a frameless window with its own title bar.</p>
+          <p data-i18n="features.player.text">The song's cover fills the background, with a clean player bar and a window that feels like part of your desktop.</p>
         </article>
-        <article class="card">
-          <div class="stat">~5 MB</div>
-          <h3 data-i18n="features.light.title">Actually lightweight</h3>
-          <p data-i18n="features.light.text">Built with Tauri and the WebView2 already in Windows. No bundled Chromium, no Electron.</p>
+        <article class="card reveal">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg></span>
+          <h3 data-i18n="features.light.title">Light and fast</h3>
+          <p data-i18n="features.light.text">About 5 MB, opens in a moment and uses little memory, so it stays out of your way.</p>
         </article>
-        <article class="card card-wide" id="jam">
-          <h3 data-i18n="features.jam.title">Listen together with Jam</h3>
-          <p data-i18n="features.jam.text">Create a room and send the code or a tak://jam link: everyone hears the same song at the same moment, each in their own YouTube Music with their own volume. A shared queue shows who added each song, and the host decides whether guests only listen, add songs, or can also play, pause and skip.</p>
-          <a class="link" href="https://github.com/2nxty/Takaro#takaro-jam" data-i18n="features.more">Learn more</a>
-        </article>
-        <article class="card">
-          <h3 data-i18n="features.mini.title">Mini player &amp; Last.fm</h3>
-          <p data-i18n="features.mini.text">A small always-on-top window with the cover and the controls, a sleep timer in the ⋮ menu, and Last.fm scrobbling once you connect your account.</p>
-        </article>
-        <article class="card">
+        <article class="card reveal">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M15 6H3v2h12V6Zm0 4H3v2h12v-2ZM3 16h8v-2H3v2ZM17 6v8.18A3 3 0 1 0 19 17V8h3V6h-5Z"/></svg></span>
           <h3 data-i18n="features.account.title">Your account, your library</h3>
-          <p data-i18n="features.account.text">It's the official YouTube Music web player: sign in and get your playlists, likes, mixes and lyrics.</p>
+          <p data-i18n="features.account.text">Sign in with your YouTube account and everything is there: playlists, likes, mixes and lyrics.</p>
         </article>
-        <article class="card">
-          <h3 data-i18n="features.lyrics.title">Synced lyrics</h3>
-          <p data-i18n="features.lyrics.text">Time-synced lyrics from Better Lyrics and LRCLIB, following the song line by line. Click a line to jump to it.</p>
+        <article class="card reveal">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M19 11h-8v6h8v-6Zm4 8V5a2 2 0 0 0-2-2H3a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h18a2 2 0 0 0 2-2Zm-2 .02H3V4.97h18v14.05Z"/></svg></span>
+          <h3 data-i18n="features.mini.title">Mini player &amp; Last.fm</h3>
+          <p data-i18n="features.mini.text">A small window that stays on top with the cover and the controls, a sleep timer, and Last.fm to keep track of what you listen to.</p>
         </article>
-        <article class="card">
+        <article class="card reveal">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5Z"/></svg></span>
           <h3 data-i18n="features.plugins.title">Plugins built in</h3>
-          <p data-i18n="features.plugins.text">SponsorBlock, precise volume, playback speed, page scaling and more. Turn each one on or off in the Takaro panel.</p>
+          <p data-i18n="features.plugins.text">Ad blocking, skipping non-music parts, fine volume control and more. Turn each one on or off in the settings.</p>
         </article>
-        <article class="card">
+        <article class="card reveal">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.5 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.9 19.9 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg></span>
+          <h3 data-i18n="features.presence.title">Discord Rich Presence</h3>
+          <p data-i18n="features.presence.text">Your Discord profile shows the song, the cover and how far along it is. When you pause, it shows that too.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12ZM8 13h8v-2H8v2Zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10Z"/></svg></span>
           <h3 data-i18n="features.share.title">Share it anywhere</h3>
-          <p data-i18n="features.share.text">tak:// links open a song straight in Takaro, and a local OBS overlay shows what’s playing on stream.</p>
+          <p data-i18n="features.share.text">Send a link that opens the song right in Takaro. Streamers can take song requests from their Twitch chat.</p>
           <a class="link" href="https://github.com/2nxty/Takaro#takaro-links-tak" data-i18n="features.more">Learn more</a>
         </article>
-        <article class="card">
-          <h3 data-i18n="features.presence.title">Discord Rich Presence</h3>
-          <p data-i18n="features.presence.text">Cover art, a live progress bar and buttons for your friends. When you pause, your status stays and shows it.</p>
-          <a class="link" href="https://github.com/2nxty/Takaro#discord-rich-presence" data-i18n="features.more">Learn more</a>
+        <article class="card reveal">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M21 6h-7.6l3.3-3.3-.7-.7L12 6 8 2l-.7.7L10.6 6H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2Zm0 14H3V8h18v12ZM9 10v8l7-4z"/></svg></span>
+          <h3 data-i18n="features.stream.title">Song requests on stream</h3>
+          <p data-i18n="features.stream.text">With Takaro for Stream, your Twitch chat asks for songs and they go straight into the queue.</p>
+          <a class="link" href="https://stream.takaro.im" data-i18n="features.more">Learn more</a>
         </article>
-        <article class="card">
+        <article class="card reveal">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M9.4 16.6 4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4Zm5.2 0 4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4Z"/></svg></span>
           <h3 data-i18n="features.open.title">Open source</h3>
-          <p data-i18n="features.open.text">MIT licensed. Read the code, open an issue, add a plugin or a translation.</p>
+          <p data-i18n="features.open.text">Free. Anyone can see how it's made, report a problem or help translate.</p>
           <a class="link" href="https://github.com/2nxty/Takaro" data-i18n="features.code">See the code</a>
         </article>
       </div>
     </section>
 
-    <section class="container section" aria-labelledby="shot-title">
-      <div class="frame demo">
-        <div class="demo-head">
-          <span class="chip" id="shot-title" data-i18n="shot.label">The player</span>
-          <p class="demo-caption" data-i18n="shot.caption">The cover art behind everything, a clean player bar and your queue at hand.</p>
+    <!-- ── Now playing + lyrics ── -->
+    <section class="section container split" id="now-playing" aria-labelledby="np-title">
+      <div class="split-copy">
+        <p class="eyebrow" data-i18n="np.eyebrow">Now playing</p>
+        <h2 id="np-title" data-i18n="np.title">Lyrics that light up as they're sung.</h2>
+        <p class="section-lead" data-i18n="np.text">The cover on one side, big lyrics on the other. The line being sung lights up as the song plays.</p>
+        <ul class="checks">
+          <li data-i18n="np.b1">Lyrics show up right away, even for the next song.</li>
+          <li data-i18n="np.b2">Hide the side panel and leave only the cover, in the middle.</li>
+          <li data-i18n="np.b3">An immersive full-screen mode, one click away.</li>
+        </ul>
+      </div>
+      <div class="np-demo reveal" aria-hidden="true">
+        <div class="np-cover"><span>♪</span></div>
+        <div class="np-lines" id="np-lines">
+          <p>Streetlights hum a quiet tune</p>
+          <p>Painting gold across the room</p>
+          <p>Every echo finds its way</p>
+          <p>Back to where we used to stay</p>
+          <p>Hold the moment, let it play</p>
+          <p>Night is long and so are we</p>
         </div>
-        <img class="shot" src="screenshot.jpg" width="1280" height="820" loading="lazy" decoding="async"
-          alt="Takaro playing a song: the cover art fills the window, with the queue on the right and the player bar at the bottom"
-          data-i18n-attr="alt:shot.alt">
       </div>
     </section>
 
-    <section class="container section" aria-labelledby="demo-title">
-      <div class="frame demo">
-        <div class="demo-head">
-          <span class="chip" id="demo-title" data-i18n="demo.label">Discord Rich Presence</span>
-          <p class="demo-caption" data-i18n="demo.caption">Optional: show what you’re playing on your Discord profile. This is how your friends see it.</p>
-        </div>
-
-        <div class="demo-stage">
-          <article class="rp-card" id="rp">
-            <p class="rp-top"><span data-i18n="demo.listening">Listening to</span> <strong>Takaro</strong></p>
-            <div class="rp-body">
-              <div class="rp-art" aria-hidden="true"><img src="icon.svg" alt="" width="44" height="44"></div>
-              <div class="rp-info">
-                <p class="rp-title">Midnight Static</p>
-                <p class="rp-sub">Neon Harbor</p>
-                <p class="rp-sub rp-album">Lattice</p>
-                <p class="rp-sub rp-paused" hidden>⏸ <span data-i18n="demo.paused">Paused</span> · <span id="rp-paused-time">01:23 / 03:41</span></p>
-                <div class="rp-bar">
-                  <span id="rp-elapsed">01:23</span>
-                  <span class="rp-track"><span class="rp-fill" id="rp-fill"></span></span>
-                  <span id="rp-total">03:41</span>
-                </div>
-              </div>
-            </div>
-            <div class="rp-buttons">
-              <span class="rp-btn" data-i18n="demo.listenButton">Listen on Takaro</span>
-              <span class="rp-btn">Get Takaro</span>
-            </div>
-          </article>
-
-          <div class="member" aria-hidden="true">
-            <span class="avatar"><span class="dot"></span></span>
-            <span>
-              <span class="member-name">you</span>
-              <span class="member-status"><span data-i18n="demo.memberStatus">Listening to</span> <strong>Midnight Static</strong></span>
-            </span>
-          </div>
-        </div>
-
+    <!-- ── Discord ── -->
+    <section class="section container split reverse" aria-labelledby="demo-title">
+      <div class="split-copy">
+        <p class="eyebrow" data-i18n="demo.label">Discord Rich Presence</p>
+        <h2 id="demo-title" data-i18n="demo.title">Show your friends what's playing.</h2>
+        <p class="section-lead" data-i18n="demo.caption">Optional: show what you’re playing on your Discord profile. This is how your friends see it.</p>
         <div class="tabs" role="tablist" aria-label="Demo">
           <button role="tab" class="tab" aria-selected="true" data-state="playing">
             <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
@@ -216,73 +323,139 @@
           </button>
         </div>
       </div>
+      <div class="demo-stage reveal">
+        <article class="rp-card" id="rp">
+          <p class="rp-top"><span data-i18n="demo.listening">Listening to</span> <strong>Takaro</strong></p>
+          <div class="rp-body">
+            <div class="rp-art" aria-hidden="true"><img src="icon.svg" alt="" width="44" height="44"></div>
+            <div class="rp-info">
+              <p class="rp-title">Midnight Static</p>
+              <p class="rp-sub">Neon Harbor</p>
+              <p class="rp-sub rp-album">Lattice</p>
+              <p class="rp-sub rp-paused" hidden>⏸ <span data-i18n="demo.paused">Paused</span> · <span id="rp-paused-time">01:23 / 03:41</span></p>
+              <div class="rp-bar">
+                <span id="rp-elapsed">01:23</span>
+                <span class="rp-track"><span class="rp-fill" id="rp-fill"></span></span>
+                <span id="rp-total">03:41</span>
+              </div>
+            </div>
+          </div>
+          <div class="rp-buttons">
+            <span class="rp-btn" data-i18n="demo.listenButton">Listen on Takaro</span>
+            <span class="rp-btn">Get Takaro</span>
+          </div>
+        </article>
+        <div class="member" aria-hidden="true">
+          <span class="avatar"><span class="dot"></span></span>
+          <span>
+            <span class="member-name">you</span>
+            <span class="member-status"><span data-i18n="demo.memberStatus">Listening to</span> <strong>Midnight Static</strong></span>
+          </span>
+        </div>
+      </div>
     </section>
 
-    <section class="container section" id="plugins" aria-labelledby="plugins-title">
+    <!-- ── Jam ── -->
+    <section class="section container split" id="jam" aria-labelledby="jam-title">
+      <div class="split-copy">
+        <p class="eyebrow">Takaro Jam</p>
+        <h2 id="jam-title" data-i18n="jam.title">Listen together, wherever you are.</h2>
+        <p class="section-lead" data-i18n="features.jam.text">Create a room and share the code: everyone hears the same song at the same time, on their own account. Friends can add songs to the queue, and the host decides who controls the music.</p>
+        <a class="link" href="https://github.com/2nxty/Takaro#takaro-jam" data-i18n="features.more">Learn more</a>
+      </div>
+      <div class="jam-demo reveal" aria-hidden="true">
+        <div class="jam-head"><span class="jam-live"></span><b data-i18n="jam.room">Room</b><code>K7Q-42M</code></div>
+        <div class="jam-people">
+          <span style="--h:350">A</span><span style="--h:275">M</span><span style="--h:200">J</span><span style="--h:30">R</span>
+          <em data-i18n="jam.listening">4 listening</em>
+        </div>
+        <ol class="jam-queue">
+          <li><i style="--h:330"></i><span><b>Midnight Static</b><small>Neon Harbor</small></span><em>A</em></li>
+          <li><i style="--h:260"></i><span><b>Paper Satellites</b><small>Low Orbit</small></span><em>M</em></li>
+          <li><i style="--h:180"></i><span><b>Coastline Drive</b><small>Summer Static</small></span><em>J</em></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ── Plugins ── -->
+    <section class="section container" id="plugins" aria-labelledby="plugins-title">
+      <p class="eyebrow" data-i18n="plugins.eyebrow">Built in</p>
       <h2 id="plugins-title" data-i18n="plugins.title">Plugins</h2>
       <p class="section-lead" data-i18n="plugins.subtitle">Open the Takaro panel from the top bar of YouTube Music to configure them.</p>
 
       <div class="plugin-grid">
-        <article class="plugin"><h3>SponsorBlock</h3><p data-i18n="plugins.sponsorblock">Skips intros, outros and non-music parts of music videos using the SponsorBlock database.</p></article>
+        <article class="plugin"><h3>SponsorBlock</h3><p data-i18n="plugins.sponsorblock">Skips intros, outros and talking parts in music videos.</p></article>
         <article class="plugin"><h3 data-i18n="plugins.dislikedName">Skip disliked songs</h3><p data-i18n="plugins.disliked">Jumps to the next track when you dislike one.</p></article>
         <article class="plugin"><h3 data-i18n="plugins.autoplayName">Disable autoplay</h3><p data-i18n="plugins.autoplay">Opens the app without blasting music. Starts the first song paused.</p></article>
         <article class="plugin"><h3 data-i18n="plugins.resumeName">Resume last session</h3><p data-i18n="plugins.resume">Reopens the song, playlist or mix you were listening to, right where it stopped.</p></article>
-        <article class="plugin"><h3 data-i18n="plugins.volumeName">Precise volume</h3><p data-i18n="plugins.volume">Mouse wheel over the player bar and arrow keys, 1% steps, a small indicator above the slider, and your volume remembered.</p></article>
+        <article class="plugin"><h3 data-i18n="plugins.volumeName">Precise volume</h3><p data-i18n="plugins.volume">Change the volume with the mouse wheel or the arrow keys, 1% at a time. Your volume is remembered.</p></article>
         <article class="plugin"><h3 data-i18n="plugins.speedName">Playback speed</h3><p data-i18n="plugins.speed">From 0.25× to 2×, right in the player's ⋮ menu.</p></article>
-        <article class="plugin"><h3 data-i18n="plugins.qualityName">Quality selector</h3><p data-i18n="plugins.quality">Pick the stream quality from a button on the player.</p></article>
+        <article class="plugin"><h3 data-i18n="plugins.qualityName">Quality selector</h3><p data-i18n="plugins.quality">Choose the sound quality with a button on the player.</p></article>
         <article class="plugin"><h3 data-i18n="plugins.videoName">Video or cover</h3><p data-i18n="plugins.video">Show the music video, only the cover art, or hide the player entirely.</p></article>
         <article class="plugin"><h3 data-i18n="plugins.backgroundName">Player background</h3><p data-i18n="plugins.background">The current cover art, blurred, as the backdrop behind the player.</p></article>
-        <article class="plugin"><h3 data-i18n="plugins.lyricsName">Synced lyrics</h3><p data-i18n="plugins.lyrics">Line-by-line lyrics in the Lyrics tab from Better Lyrics and LRCLIB.</p></article>
+        <article class="plugin"><h3 data-i18n="plugins.lyricsName">Synced lyrics</h3><p data-i18n="plugins.lyrics">Lyrics that follow the song, in the Lyrics tab.</p></article>
         <article class="plugin"><h3 data-i18n="plugins.toastName">Auto-close notifications</h3><p data-i18n="plugins.toast">Closes YouTube Music’s pop-up notifications after a few seconds.</p></article>
-        <article class="plugin"><h3 data-i18n="plugins.perfName">Performance fixes</h3><p data-i18n="plugins.perf">Lower CPU use with CPU Tamer.</p></article>
-        <article class="plugin"><h3 data-i18n="plugins.adblockName">Ad blocker</h3><p data-i18n="plugins.adblock">Removes YouTube Music's ads with uBlock Origin's filter lists, updated daily. Not needed with YouTube Premium.</p></article>
-        <article class="plugin"><h3 data-i18n="plugins.smoothName">Smooth audio</h3><p data-i18n="plugins.smooth">Songs fade in and out instead of cutting, and quiet songs are brought up to the same loudness as the rest.</p></article>
+        <article class="plugin"><h3 data-i18n="plugins.perfName">Performance fixes</h3><p data-i18n="plugins.perf">Makes the app use less of your computer's power.</p></article>
+        <article class="plugin"><h3 data-i18n="plugins.adblockName">Ad blocker</h3><p data-i18n="plugins.adblock">Removes ads. Not needed if you have YouTube Premium.</p></article>
+        <article class="plugin"><h3 data-i18n="plugins.smoothName">Smooth audio</h3><p data-i18n="plugins.smooth">Songs fade into each other, and quiet songs play as loud as the rest.</p></article>
         <article class="plugin"><h3 data-i18n="plugins.sleepName">Sleep timer</h3><p data-i18n="plugins.sleep">In the player's ⋮ menu: pause after 15 min to 2 h, or at the end of the song, with a fade-out.</p></article>
         <article class="plugin"><h3 data-i18n="plugins.barName">Player bar</h3><p data-i18n="plugins.bar">Customize the bar at the bottom of the window.</p></article>
       </div>
       <p class="note" data-i18n="plugins.note">Plugins are ported from pear-desktop (MIT); player design ideas from ytmdesktop2 (CC0).</p>
     </section>
 
-    <section class="container section" id="extensions" aria-labelledby="extensions-title">
+    <!-- ── Extensions ── -->
+    <section class="section container" id="extensions" aria-labelledby="extensions-title">
+      <p class="eyebrow" data-i18n="extensions.eyebrow">Windows</p>
       <h2 id="extensions-title" data-i18n="extensions.title">Browser extensions</h2>
       <p class="section-lead" data-i18n="extensions.subtitle">Install extensions from the Chrome Web Store or Edge Add-ons right inside Takaro.</p>
-
       <ol class="steps">
         <li class="plugin"><span class="step-n">1</span><h3 data-i18n="extensions.step1Title">Open a store</h3><p data-i18n="extensions.step1">In Takaro settings, open the Extensions tab and pick Chrome Web Store or Edge Add-ons.</p></li>
         <li class="plugin"><span class="step-n">2</span><h3 data-i18n="extensions.step2Title">Install in Takaro</h3><p data-i18n="extensions.step2">On any extension page, use the "Install in Takaro" box in the corner.</p></li>
         <li class="plugin"><span class="step-n">3</span><h3 data-i18n="extensions.step3Title">Reload and manage</h3><p data-i18n="extensions.step3">Reload Takaro to use it. Turn extensions on or off, open their options or remove them in the same tab.</p></li>
       </ol>
-      <p class="note" data-i18n="extensions.note">Extensions that change pages (blockers, themes, tweaks) work best. Toolbar popups aren't available, and some Chrome APIs aren't supported.</p>
+      <p class="note" data-i18n="extensions.note">Extensions that change how pages look or block things work best. Some extensions may not work.</p>
     </section>
 
-    <section class="container section" id="download" aria-labelledby="download-title">
-      <div class="frame cta">
-        <img src="icon.svg" alt="" width="56" height="56">
+    <!-- ── Download ── -->
+    <section class="section container" id="download" aria-labelledby="download-title">
+      <div class="cta">
+        <div class="cta-glow" aria-hidden="true"></div>
+        <img src="icon.svg" alt="" width="64" height="64">
         <h2 id="download-title" data-i18n="download.title">Get Takaro</h2>
-        <p data-i18n="download.text">One portable .exe. No installer, no account besides your own YouTube one.</p>
-        <div class="dl" data-dl data-dl-label="download.button">
-            <a class="btn btn-primary dl-main" href="https://github.com/2nxty/Takaro/releases/latest/download/Takaro.exe">
-              <span class="dl-icon" aria-hidden="true"></span><span class="dl-label">Download for Windows</span>
-            </a>
-            <button class="btn btn-primary dl-toggle" type="button" aria-haspopup="menu" aria-expanded="false"
-              aria-label="Other downloads" title="Other downloads" data-i18n-attr="aria-label:hero.other;title:hero.other">
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 10l5 5 5-5z"/></svg>
-            </button>
-            <div class="dl-menu" role="menu" hidden></div>
-          </div>
-        <p class="cta-meta" data-dl-meta>Windows 10 or 11 · x64 · requires Microsoft Edge WebView2 (already included in Windows)</p>
-        <p class="cta-note" data-dl-note>The .exe isn't code-signed yet, so Windows SmartScreen may warn you. Click "More info" → "Run anyway".</p>
+        <p class="cta-text" data-i18n="download.text">Free, about 5 MB, for Windows, macOS and Linux. All you need is your YouTube account.</p>
+        <div class="platforms">
+          <a class="platform" data-os="windows" href="https://github.com/2nxty/Takaro/releases/latest/download/Takaro-Setup.exe">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10.4 4.5v7H3v-6Zm0 13 7.4 1v-7H3v6Zm8.2 1.1L21 21v-8.5h-9.8v7.1Zm0-15.2v7.1H21V3l-9.8 1.4Z"/></svg>
+            <b>Windows</b><small data-i18n="download.winSub">Installer or portable · 10 and 11</small>
+          </a>
+          <a class="platform" data-os="mac" href="https://github.com/2nxty/Takaro/releases/latest/download/Takaro-macOS.dmg">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.86-.76-1.47.02-2.83.86-3.59 2.17-1.53 2.65-.39 6.58 1.1 8.73.73 1.05 1.6 2.23 2.73 2.19 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.83-1.22 1.18-2.4 1.2-2.46-.03-.01-2.3-.88-2.3-3.48zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.55 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.96-.49 2.57-1.22z"/></svg>
+            <b>macOS</b><small data-i18n="download.macSub">.dmg · Intel and Apple Silicon</small>
+          </a>
+          <a class="platform" data-os="linux" href="https://github.com/2nxty/Takaro/releases/latest/download/Takaro-Linux.AppImage">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c-1.7 0-2.9 1.5-2.9 3.6 0 1.2.3 2.1.1 3-.3 1.2-1.6 2.3-2.4 3.9-.9 1.7-1 3.5-.6 4.7-.7.4-1.6.6-1.8 1.3-.2.9 1 1.3 2.2 1.6 1.3.3 2.3 1 3.3.9 1-.1 1.4-.8 2.1-.8.7 0 1.4.7 2.5.8 1 .1 2-.6 3.3-.9 1.2-.3 2.4-.7 2.2-1.6-.2-.7-1.1-.9-1.8-1.3.4-1.2.3-3-.6-4.7-.8-1.6-2.1-2.7-2.4-3.9-.2-.9.1-1.8.1-3C14.9 3.5 13.7 2 12 2Z"/></svg>
+            <b>Linux</b><small data-i18n="download.linuxSub">AppImage or .deb</small>
+          </a>
+        </div>
+        <p class="cta-meta" data-dl-meta>Windows 10 or 11</p>
+        <p class="cta-note" data-dl-note>Windows may show a warning the first time, because the app isn't signed yet. Click "More info" → "Run anyway".</p>
+        <p class="cta-all"><a href="https://github.com/2nxty/Takaro/releases/latest" data-i18n="download.all">All downloads</a></p>
       </div>
     </section>
 
-    <section class="container section faq" id="faq" aria-labelledby="faq-title">
+    <!-- ── FAQ ── -->
+    <section class="section container faq" id="faq" aria-labelledby="faq-title">
+      <p class="eyebrow">FAQ</p>
       <h2 id="faq-title" data-i18n="faq.title">Questions</h2>
-      <details><summary data-i18n="faq.q1">Is Takaro an official YouTube or Discord app?</summary><p data-i18n="faq.a1">No. Takaro is an independent open-source project and is not affiliated with Google, YouTube or Discord.</p></details>
-      <details><summary data-i18n="faq.q2">Do I need Discord?</summary><p data-i18n="faq.a2">No. Takaro is a music player first; Discord is only needed for the Rich Presence card, which connects automatically when Discord opens.</p></details>
-      <details><summary data-i18n="faq.q3">Where is my data stored?</summary><p data-i18n="faq.a3">Your YouTube login and settings stay on your computer, in Takaro's data folder (com.takaro.player). Takaro collects nothing. Only Jam uses a server, and only while you're in a room: it gets the song (id, title, artist, cover), where it is and the name you chose, never your account.</p></details>
-      <details><summary data-i18n="faq.q4">Does it work on macOS or Linux?</summary><p data-i18n="faq.a4">Yes. Takaro runs on Windows, macOS (Intel and Apple Silicon) and Linux. Browser extensions are Windows-only; the built-in ad blocker works on all three.</p></details>
-      <details><summary data-i18n="faq.q5">How do I add a translation?</summary><p data-i18n="faq.a5">Copy an existing JSON file, translate the values and open a pull request. The README explains where the files are, for both the app and this site.</p></details>
-      <details><summary data-i18n="faq.q6">How does Jam work?</summary><p data-i18n="faq.a6">Everyone plays the song in their own Takaro, with their own YouTube account, so nothing is streamed between you. The room only shares which song is playing and where; each guest's player follows the host's. Anyone with the room code or link can join while the room is open.</p></details>
+      <div class="faq-list">
+        <details><summary data-i18n="faq.q1">Is Takaro an official YouTube or Discord app?</summary><p data-i18n="faq.a1">No. Takaro is an independent open-source project and is not affiliated with Google, YouTube or Discord.</p></details>
+        <details><summary data-i18n="faq.q2">Do I need Discord?</summary><p data-i18n="faq.a2">No. Discord is only used to show the song on your profile, and it connects by itself when Discord is open.</p></details>
+        <details><summary data-i18n="faq.q3">Where is my data stored?</summary><p data-i18n="faq.a3">Your login and settings stay on your computer, and Takaro collects nothing. Only Jam uses a server, and only while you're in a room: it shares the song and the name you picked, never your account.</p></details>
+        <details><summary data-i18n="faq.q4">Does it work on macOS or Linux?</summary><p data-i18n="faq.a4">Yes. Takaro runs on Windows, macOS and Linux. Browser extensions only work on Windows; the ad blocker works on all three.</p></details>
+        <details><summary data-i18n="faq.q5">How do I add a translation?</summary><p data-i18n="faq.a5">Copy a translation file, translate the text and send it on GitHub. The README shows where the files are.</p></details>
+        <details><summary data-i18n="faq.q6">How does Jam work?</summary><p data-i18n="faq.a6">Each person plays the song in their own Takaro, with their own account. The room just keeps everyone on the same song, at the same moment. Anyone with the code or link can join while the room is open.</p></details>
+      </div>
     </section>
   </main>
 
@@ -296,12 +469,13 @@
         <li><a href="https://github.com/2nxty/Takaro">GitHub</a></li>
         <li><a href="https://github.com/2nxty/Takaro/releases" data-i18n="footer.releases">Releases</a></li>
         <li><a href="https://github.com/2nxty/Takaro/issues" data-i18n="footer.issues">Report an issue</a></li>
+        <li><a href="https://stream.takaro.im">Takaro for Stream</a></li>
       </ul>
     </div>
     <p class="container legal" data-i18n="footer.disclaimer">MIT License. YouTube Music is a trademark of Google LLC and Discord is a trademark of Discord Inc. Takaro is not affiliated with either.</p>
   </footer>
 
-  <script src="app.js" defer></script>
+  <script src="app.js?v=0.4.5k" defer></script>
   <!-- Languages: one line per file in i18n/. The order here is the order in the selector. -->
   <script src="i18n/en.js" defer></script>
   <script src="i18n/pt-BR.js" defer></script>

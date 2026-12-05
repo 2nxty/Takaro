@@ -1,4 +1,4 @@
-// Takaro landing: i18n + Rich Presence demo.
+// Takaro landing: i18n, downloads, and the page's small demos (lyrics, Rich Presence).
 // Translations live in i18n/<code>.js (a JSON object passed to TakaroI18n.add).
 // To add a language: copy i18n/en.js, translate it, and add a <script> line in index.html.
 // Script files (instead of fetch + .json) also work when index.html is opened straight from disk.
@@ -9,10 +9,14 @@ window.TakaroI18n = {
   },
 };
 
+document.documentElement.classList.add('js'); // .reveal elements start hidden only when this runs
+
 (() => {
   const FALLBACK = 'en';
   const STORE_KEY = 'takaro.lang';
-  const select = document.getElementById('lang');
+  const langBtn = document.getElementById('lang');
+  const langMenu = document.querySelector('.lang-menu');
+  const closeLang = () => { langMenu.hidden = true; langBtn.setAttribute('aria-expanded', 'false'); };
   const get = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
 
   const languages = () => window.TakaroI18n.languages;
@@ -52,15 +56,39 @@ window.TakaroI18n = {
     if (title) document.title = title;
     const desc = t('meta.description');
     if (desc) document.querySelector('meta[name="description"]')?.setAttribute('content', desc);
-    select.value = code;
+    // A page opened as ?lang=xx (the hreflang alternates) is its own canonical; English is the plain address.
+    if (new URLSearchParams(location.search).has('lang')) {
+      const canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical) canonical.href = code === FALLBACK ? 'https://takaro.im/' : `https://takaro.im/?lang=${code}`;
+    }
+    langBtn.querySelector('.lang-name').textContent = code.split('-')[0].toUpperCase();
+    langBtn.title = languages().find((l) => l.code === code)?.name || code;
+    for (const b of langMenu.children) b.setAttribute('aria-current', String(b.dataset.code === code));
     renderDownloads(t);
     try { localStorage.setItem(STORE_KEY, code); } catch {}
   }
 
   function init() {
     if (!languages().length) return renderDownloads((k) => DEFAULT_TEXT[k]); // built-in English
-    select.replaceChildren(...languages().map((l) => new Option(l.name, l.code)));
-    select.addEventListener('change', () => setLanguage(select.value));
+    langMenu.replaceChildren(...languages().map((l) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'menuitem');
+      b.dataset.code = l.code;
+      b.textContent = l.name;
+      b.addEventListener('click', () => { setLanguage(l.code); closeLang(); langBtn.focus(); });
+      return b;
+    }));
+    langBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = langMenu.hidden;
+      closeMenus();
+      langMenu.hidden = !open;
+      langBtn.setAttribute('aria-expanded', String(open));
+      if (open) langMenu.querySelector('[aria-current="true"]')?.focus();
+    });
+    document.addEventListener('click', (e) => !e.target.closest?.('.lang') && closeLang());
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && closeLang());
     setLanguage(pickLanguage());
   }
 
@@ -74,8 +102,9 @@ window.TakaroI18n = {
     linux: 'M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z',
   };
   const DOWNLOADS = [
-    { os: 'windows', file: 'Takaro.exe', label: 'download.optWindows' },
+    // Windows: the installer is the main download; the portable .exe stays in the menu.
     { os: 'windows', file: 'Takaro-Setup.exe', label: 'download.optWindowsSetup' },
+    { os: 'windows', file: 'Takaro.exe', label: 'download.optWindows' },
     { os: 'mac', file: 'Takaro-macOS.dmg', label: 'download.optMac' },
     { os: 'linux', file: 'Takaro-Linux.AppImage', label: 'download.optAppImage' },
     { os: 'linux', file: 'Takaro-Linux.deb', label: 'download.optDeb' },
@@ -89,12 +118,12 @@ window.TakaroI18n = {
     'download.optWindows': 'Windows · portable .exe', 'download.optWindowsSetup': 'Windows · installer (Setup)',
     'download.optMac': 'macOS · .dmg (Intel and Apple Silicon)',
     'download.optAppImage': 'Linux · AppImage', 'download.optDeb': 'Linux · .deb (Debian, Ubuntu)',
-    'download.metaWindows': 'Windows 10 or 11 · x64 · requires Microsoft Edge WebView2 (already included in Windows)',
+    'download.metaWindows': 'Windows 10 or 11',
     'download.metaMac': 'macOS 11 or later · Intel and Apple Silicon',
-    'download.metaLinux': '64-bit · the AppImage runs on most distributions; the .deb is for Debian and Ubuntu',
-    'download.smartscreen': 'The .exe isn\'t code-signed yet, so Windows SmartScreen may warn you. Click "More info" → "Run anyway".',
-    'download.noteMac': 'The app isn\'t signed by Apple yet, so macOS blocks it the first time: right-click Takaro → Open (or run xattr -cr /Applications/Takaro.app).',
-    'download.noteLinux': 'AppImage: make it executable (chmod +x Takaro-Linux.AppImage) and run it. .deb: sudo apt install ./Takaro-Linux.deb',
+    'download.metaLinux': 'AppImage works on most systems; .deb is for Debian and Ubuntu',
+    'download.smartscreen': 'Windows may show a warning the first time, because the app isn\'t signed yet. Click "More info" → "Run anyway".',
+    'download.noteMac': 'macOS blocks it the first time, because the app isn\'t signed by Apple yet: right-click Takaro → Open.',
+    'download.noteLinux': 'AppImage: allow it to run as a program (right-click → Properties) and open it. .deb: open it with your software center.',
   };
 
   const detectOS = () => {
@@ -105,6 +134,8 @@ window.TakaroI18n = {
     return 'windows'; // Windows, and the default for phones and anything unknown
   };
   const chosen = DOWNLOADS.find((d) => d.os === detectOS()) || DOWNLOADS[0];
+  // The download section's platform cards: the visitor's system stands out.
+  for (const a of document.querySelectorAll('.platform')) a.classList.toggle('current', a.dataset.os === chosen.os);
   const icon = (os) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${ICONS[os]}"/></svg>`;
 
   function renderDownloads(t) {
@@ -145,6 +176,7 @@ window.TakaroI18n = {
       e.stopPropagation();
       const open = menu.hidden;
       closeMenus(box);
+      closeLang();
       menu.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
       if (open) menu.querySelector('a')?.focus();
@@ -183,6 +215,56 @@ window.TakaroI18n = {
       statusEl.style.opacity = paused ? '.7' : '1';
       for (const t of document.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t === tab));
     });
+  }
+
+  // ── The top bar gets its backdrop once the page has scrolled ──
+  const navWrap = document.querySelector('.nav-wrap');
+  const onScroll = () => navWrap?.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ── Fade in on scroll ──────────────────────────────
+  const reveal = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }, { rootMargin: '0px 0px -10% 0px' });
+    reveal.forEach((el) => io.observe(el));
+  } else reveal.forEach((el) => el.classList.add('in'));
+
+  // ── Lyrics demo: the line being "sung" fills up, then the next one ──
+  const box = document.getElementById('np-lines');
+  if (box) {
+    const lines = [...box.querySelectorAll('p')];
+    const inner = document.createElement('div');
+    inner.append(...lines);
+    box.append(inner);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const LINE_MS = 2600;
+    let i = 0;
+    let start = 0;
+    const show = () => {
+      lines.forEach((l, k) => {
+        l.classList.toggle('on', k === i);
+        l.classList.toggle('near', Math.abs(k - i) === 1);
+        if (k !== i) l.style.removeProperty('--p');
+      });
+      const el = lines[i];
+      // offsetTop counts from the card (the positioned parent): take the list's own top off.
+      inner.style.transform = `translateY(${box.clientHeight / 2 - (el.offsetTop - inner.offsetTop + el.offsetHeight / 2)}px)`;
+      start = performance.now();
+    };
+    const frame = (now) => {
+      const p = Math.min(1, (now - start) / (LINE_MS - 300));
+      lines[i].style.setProperty('--p', `${(still ? 1 : p) * 104}%`);
+      if (now - start >= LINE_MS) {
+        i = (i + 1) % lines.length;
+        show();
+      }
+      requestAnimationFrame(frame);
+    };
+    show();
+    requestAnimationFrame(frame);
   }
 
   // Deferred language scripts run after this file, so wait for DOMContentLoaded (fires after all of them).

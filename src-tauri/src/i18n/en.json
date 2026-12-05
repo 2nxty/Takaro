@@ -38,8 +38,17 @@
     },
     "control": {
       "title": "External control",
-      "desc": "Lets mods and scripts on this computer control the player (play, skip, seek, volume…).",
-      "hint": "Commands go to {url} (POST, only from this computer). See the README for the API."
+      "desc": "Lets apps and scripts on this computer control the player and its queue (play, skip, search, add songs…), like Takaro for Stream.",
+      "hint": "The API is at {url} (this computer only). See the routes in the README.",
+      "someApp": "An app",
+      "badge": "App connected",
+      "badgeTitle": "{app} is using Takaro's control API. Click to open the settings",
+      "port": "Port",
+      "error": "Couldn't start the API: {error}"
+    },
+    "stream": {
+      "desc": "Song requests from your Twitch chat and an overlay for OBS, in a separate app that uses External control.",
+      "open": "Learn more"
     },
     "np": {
       "more": "More",
@@ -51,23 +60,6 @@
     "toast": {
       "title": "Song notification",
       "desc": "Shows the new song in the corner of the screen when Takaro is minimized or in the tray."
-    },
-    "overlay": {
-      "title": "OBS overlay",
-      "desc": "Now-playing card for an OBS Browser Source.",
-      "copy": "Copy",
-      "copied": "Copied!",
-      "hint": "In OBS: Add → Browser Source → paste the URL (card about 480×140, compact 480×100).",
-      "error": "Couldn't start the overlay: {error}",
-      "port": "Port",
-      "gradient": "Progress bar",
-      "reset": "Reset",
-      "style": "Style",
-      "styles": {
-        "card": "Card",
-        "compact": "Compact",
-        "text": "Text only"
-      }
     }
   },
   "tray": {
